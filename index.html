@@ -1,2372 +1,984 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e3a8a">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B3A6B">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ติวช่าง">
-<title>ติวหัวหน้าฝ่ายช่าง</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" id="appleIcon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แจ้งตัดหญ้า">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="gas-shim.js"></script>
+<script src="pwa.js" defer></script>
+<!-- ฟอนต์: โหลดแบบไม่บล็อกหน้าจอ (ถ้าโหลดไม่ได้จะใช้ฟอนต์สำรองของเครื่อง) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- หมายเหตุ: Leaflet (แผนที่) ไม่ได้โหลดที่นี่แล้ว — จะโหลดตอนกดเปิดหน้าแผนที่เท่านั้น เพื่อไม่ให้ทั้งหน้าค้างเวลาเน็ตช้า -->
 <style>
-:root{--primary:#1e3a8a;--accent:#2563eb;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#eef2ff;--bad:#dc2626;--ok:#16a34a;--r:16px;--tab:64px;--side:96px}
-[data-theme="dark"]{--bg:#0b1220;--card:#121a2b;--text:#e5e7eb;--muted:#94a3b8;--line:#243049;--soft:#1b2540;--accent:#60a5fa;--ok:#22c55e;--bad:#f87171}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{font-size:16px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Sukhumvit Set","Thonburi","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
-button,input,select,textarea{font:inherit;color:inherit}
-[hidden]{display:none!important}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--primary);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;min-width:0}
-.brand .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-actions{display:flex;align-items:center;gap:6px}
-.topbar .icon-btn{color:#fff;background:rgba(255,255,255,.14)}
-.pill{font-size:.75rem;padding:2px 10px;border-radius:999px;background:#f59e0b;color:#111;font-weight:700}
-main{max-width:980px;margin:0 auto;padding:16px 14px calc(var(--tab) + 24px + env(safe-area-inset-bottom))}
-body.has-mini main{padding-bottom:calc(var(--tab) + 100px + env(safe-area-inset-bottom))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 8px;font-size:1.2rem}
-.narrow{max-width:520px;margin:24px auto}
-.muted{color:var(--muted)}
-.small{font-size:.85rem}
-.mt{margin-top:12px}
-.mb{margin-bottom:12px}
-.center{text-align:center}
-.sec{margin:20px 4px 10px;font-size:1.05rem}
-.row{display:flex;gap:10px;align-items:center}
-.wrap{flex-wrap:wrap}
-.between{justify-content:space-between}
-.grow{flex:1;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
-.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn.danger{color:var(--bad);border-color:var(--bad)}
-.btn.ghost{background:transparent}
-.btn.sm{min-height:36px;padding:4px 12px;font-size:.9rem}
-.btn.block{width:100%}
-.btn:disabled{opacity:.45;cursor:default}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);cursor:pointer;font-size:1.15rem;flex:none}
-.icon-btn.sm{width:38px;height:38px;font-size:1rem}
-.icon-btn.lg{width:52px;height:52px;font-size:1.3rem}
-.spin span{display:inline-block;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.field{display:block;margin:12px 0}
-.field>span{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
-.field input,.field select,.big-select,.search{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
-.big-select{font-weight:700;font-size:1.05rem;margin:4px 0 12px}
-.mini-sel{min-height:36px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.msg{min-height:1.2em;margin:8px 0;font-size:.9rem}
-.msg.bad{color:var(--bad)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
-.stat b{display:block;font-size:1.4rem;color:var(--accent)}
-.stat span{font-size:.85rem;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.tcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:14px;cursor:pointer;width:100%}
-.tname{font-weight:700;font-size:1.05rem}
-.tdesc{color:var(--muted);font-size:.9rem}
-.tmeta{display:flex;gap:14px;font-size:.85rem;color:var(--muted);margin-top:auto}
-.back{border:0;background:none;color:var(--accent);font-weight:700;padding:4px 0 12px;cursor:pointer;font-size:1rem}
-.doc-head{display:flex;gap:12px;align-items:center}
-.dicon{font-size:1.6rem}
-.dtitle{font-weight:600}
-.home-docs{border-left:5px solid #f59e0b}
-.badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--soft)}
-.badge.ok{background:#dcfce7;color:#166534}
-.badge.wait{background:#fef3c7;color:#92400e}
-.badge.bad{background:#fee2e2;color:#991b1b}
-.krow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
-.krow .row{gap:6px;flex-wrap:wrap}
-.desk-only{display:none}
-.keybar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 60px);z-index:35;display:flex;gap:8px;align-items:center;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:12px;padding:8px 8px 8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:.95rem}
-.slist{list-style:none;margin:10px 0 0;padding:0}
-.slist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
-.slist li:last-child{border-bottom:0}
-.num,.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
-.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);margin-bottom:14px}
-.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
-.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:0 0 14px}
-.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-weight:600}
-.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--accent)}
-.player{margin-top:10px;padding:14px;border-radius:14px;background:var(--soft)}
-.pnow{text-align:center;font-weight:600;min-height:1.6em}
-.pctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0}
-.play{width:68px;height:68px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:1.6rem;cursor:pointer}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;min-height:38px;cursor:pointer;font-size:.92rem}
-.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-.spd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
-.spd .row{margin-bottom:8px}
-input[type=range]{flex:1;width:100%;min-width:0;height:34px;accent-color:var(--primary)}
-.qlist{display:flex;flex-direction:column;gap:6px}
-.qitem{display:flex;gap:10px;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;width:100%}
-.qitem.on{background:var(--soft);border-color:var(--accent)}
-.qitem.on .qn{background:var(--accent);color:#fff}
-.qt{display:block;font-size:.8rem;color:var(--muted)}
-.qx{display:block}
-.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mode{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}
-.mode span{font-size:.82rem;color:var(--muted)}
-.mode.on{border-color:var(--accent);background:var(--soft)}
-.inline-num{width:96px;min-height:38px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.switch{display:flex;gap:10px;align-items:center;cursor:pointer;margin:12px 0}
-.switch input{width:22px;height:22px;flex:none}
-.progress{height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:10px}
-.progress>i{display:block;height:100%;background:var(--accent)}
-.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25rem;padding:2px 12px;border-radius:10px;background:var(--soft)}
-.timer.warn{background:#fee2e2;color:#991b1b;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.55}}
-.qtext{font-size:1.12rem;font-weight:600;margin:6px 0 14px;line-height:1.75}
-.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:56px}
-.opt .ol{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-weight:800}
-.opt.sel{border-color:var(--accent);background:var(--soft)}
-.opt.sel .ol{background:var(--accent);color:#fff}
-.opt.correct{border-color:var(--ok);background:rgba(22,163,74,.12)}
-.opt.correct .ol{background:var(--ok);color:#fff}
-.opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.10)}
-.opt.wrong .ol{background:var(--bad);color:#fff}
-.opt:disabled{cursor:default;opacity:1;color:inherit}
-.fb{border-radius:14px;padding:12px 14px;margin-top:4px;background:var(--soft);border-left:5px solid var(--accent)}
-.fb.ok{border-left-color:var(--ok)}
-.fb.bad{border-left-color:var(--bad)}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:10px}
-.qg{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;position:relative}
-.qg.ans{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-.qg.ok{background:rgba(22,163,74,.15);border-color:var(--ok);color:var(--ok)}
-.qg.bad{background:rgba(220,38,38,.12);border-color:var(--bad);color:var(--bad)}
-.qg.cur{outline:3px solid var(--accent);outline-offset:1px}
-.qg.mk::after{content:'★';position:absolute;top:-8px;right:-4px;font-size:.8rem;color:#f59e0b}
-.big-score{font-size:3.2rem;font-weight:800;line-height:1.15}
-.pass{color:var(--ok)}
-.fail{color:var(--bad)}
-.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:999px}
-.trow{padding:12px 0;border-bottom:1px solid var(--line)}
-.trow:last-child{border-bottom:0}
-.hrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
-.score-pill{flex:none;min-width:66px;text-align:center;font-weight:800;border-radius:999px;padding:4px 10px}
-.score-pill.pass{background:rgba(22,163,74,.15)}
-.score-pill.fail{background:rgba(220,38,38,.12)}
-.chart{width:100%;height:auto;display:block}
-.ch-grid{stroke:var(--line);stroke-width:1}
-.ch-pass{stroke:var(--ok);stroke-width:2;stroke-dasharray:6 6}
-.ch-line{fill:none;stroke:var(--accent);stroke-width:3}
-.ch-dot{fill:var(--card);stroke:var(--accent);stroke-width:3}
-.ch-txt{fill:var(--muted);font-size:12px}
-.rv{border-top:1px solid var(--line);padding:14px 0}
-.rv:first-child{border-top:0;padding-top:0}
-.rv .opt{min-height:0;padding:8px 10px;margin-bottom:6px;cursor:default}
-.rv .qtext{font-size:1rem}
-.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.bub{max-width:92%;padding:10px 14px;border-radius:16px;line-height:1.7;overflow-wrap:anywhere}
-.bub.me{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
-.bub.ai{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
-.bub.err{align-self:flex-start;background:rgba(220,38,38,.10);color:var(--bad)}
-.bub .li{padding-left:4px}
-.bub .sp{height:6px}
-.meta{font-size:.78rem;color:var(--muted);margin-top:6px}
-.typing span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
-.typing span:nth-child(2){animation-delay:.2s}
-.typing span:nth-child(3){animation-delay:.4s}
-@keyframes blink{50%{opacity:.2}}
-.composer{display:flex;gap:8px;align-items:flex-end}
-.composer textarea{flex:1;min-height:52px;max-height:200px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);resize:vertical}
-.mic.on{background:var(--bad);color:#fff;animation:pulse 1s infinite}
-.send{background:var(--primary);color:#fff}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--tab);border:0;background:none;cursor:pointer;color:var(--muted)}
-.tab .ti{font-size:1.3rem;line-height:1}
-.tab .tl{font-size:.72rem}
-.tab.on{color:var(--accent);font-weight:700}
-#mini{position:fixed;left:10px;right:10px;bottom:calc(var(--tab) + 8px + env(safe-area-inset-bottom));z-index:29;display:flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border-radius:16px;padding:6px 8px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:760px;margin:0 auto}
-#mini .icon-btn{background:rgba(255,255,255,.15);color:#fff}
-.mtext{flex:1;min-width:0;text-align:left;border:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column}
-.mtext b,.mtext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mtext span{font-size:.8rem;opacity:.85}
-#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 100px);transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw;text-align:center;font-size:.92rem}
-#toast.show{opacity:1}
-@media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.mode-grid{grid-template-columns:1fr}}
-@media (hover:hover){.btn:hover,.chip:hover,.tcard:hover,.opt:hover,.qitem:hover,.hrow:hover,.mode:hover{filter:brightness(.96)}.icon-btn:hover,.tab:hover,.play:hover{filter:brightness(.92)}}
-@media (min-width:900px){
-  .desk-only{display:block}
-  .keybar{left:calc(var(--side) + 16px);max-width:760px}
-  body.has-tabs{padding-left:var(--side)}
-  .tabbar{top:0;bottom:0;right:auto;width:var(--side);flex-direction:column;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px);border-top:0;border-right:1px solid var(--line)}
-  .tab{flex:none;height:80px}
-  main,body.has-mini main{padding-bottom:110px}
-  #mini{left:calc(var(--side) + 16px);bottom:16px}
-  #toast{bottom:100px}
-}
+:root{--navy:#1B3A6B;--navy2:#2A4F8F;--gold:#C9A227;--green:#1E8E5A;--green2:#26A96B;
+--bg:#F4F6FA;--warn:#E08A00;--red:#C23B22;--line:#e2e7f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Sarabun','Noto Sans Thai',Tahoma,sans-serif}
+body{background:var(--bg);color:#1c2333;font-size:18px}
+.wrap{max-width:480px;margin:0 auto;background:#fff;min-height:100vh}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 16px;text-align:center;border-bottom:4px solid var(--gold)}
+#logo{width:92px;height:92px;border-radius:50%;background:#fff;border:3px solid var(--gold);padding:4px;margin:0 auto 10px;display:block;object-fit:contain;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+header h1{font-size:20px}header p{font-size:14px;opacity:.85;margin-top:4px}
+.stats{display:flex;gap:8px;padding:14px 16px}
+.stat{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:13px;color:#5b667d}
+.main{padding:8px 16px 28px}
+.big-btn{width:100%;background:linear-gradient(135deg,var(--gold),#E0B93C);color:#3a2c00;border:none;border-radius:18px;padding:26px 16px;font-size:26px;font-weight:700;box-shadow:0 6px 16px rgba(201,162,39,.35);cursor:pointer;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:16px;padding:20px 10px;text-align:center;cursor:pointer;box-shadow:0 4px 12px rgba(30,142,90,.28)}
+.card:active{transform:scale(.97)}
+.card .ic{font-size:34px;display:block;margin-bottom:6px}.card b{font-size:16px}
+.card.wide{grid-column:span 2}
+footer{text-align:center;font-size:13px;padding:16px;color:#6b7488;border-top:1px solid #eef1f6}
+.page{display:none}.page.on{display:block}
+.topbar{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600}
+.topbar .bk{cursor:pointer;font-size:26px}
+.topbar .lo{margin-left:auto;font-size:14px;font-weight:400;text-align:right}
+.topbar .lo a{color:#FFE08A;text-decoration:underline;cursor:pointer;display:block}
+.steps{display:flex;gap:6px;padding:16px}
+.steps div{flex:1;height:8px;border-radius:99px;background:#dfe5ef}.steps div.on{background:var(--gold)}
+.step-title{padding:0 16px 10px;font-size:15px;color:#5b667d}
+.pad{padding:0 16px}
+label{display:block;font-weight:600;margin:16px 0 6px;color:var(--navy)}label i{color:var(--red);font-style:normal}
+input,select,textarea{width:100%;padding:14px;font-size:18px;border:2px solid #dfe5ef;border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy)}
+.hint{font-size:14px;color:#7a8497;margin-top:4px}
+.box{border:2px dashed #c3cddd;border-radius:14px;padding:20px;text-align:center;color:#5b667d;margin-top:6px;cursor:pointer}
+.photo-btns{display:flex;gap:10px;margin-top:10px}
+.photo-btns button{flex:1;padding:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumb{position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb b{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;width:24px;height:24px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nav{display:flex;gap:10px;padding:22px 16px 30px}
+.nav button{flex:1;padding:16px;border:none;border-radius:12px;font-size:19px;font-weight:700;cursor:pointer}
+.nav button:disabled,.fullbtn:disabled{opacity:.6;cursor:wait}
+.back{background:#e6ebf3;color:var(--navy)}.next{background:var(--navy);color:#fff}
+.grn{background:var(--green);color:#fff}
+.alert{background:#FFF6E0;border:2px solid var(--gold);border-radius:12px;padding:12px;margin-top:14px;font-size:15px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 16px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.item h4{font-size:17px;color:var(--navy);margin:8px 0 4px}
+.item p{font-size:15px;color:#5b667d;line-height:1.7}
+.item img{width:100%;border-radius:10px;margin-top:8px}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
+.b1{background:#8894a8}.b2{background:var(--warn)}.b3{background:#5B7FC7}.b4{background:var(--green)}.b5{background:var(--red)}
+.tabs{display:flex;overflow-x:auto;border-bottom:2px solid var(--line);background:#fff}
+.tabs button{flex:0 0 auto;padding:14px 16px;border:none;background:none;font-size:16px;font-weight:600;color:#7a8497;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--gold)}
+#map{height:calc(100vh - 170px);min-height:360px;background:#e9edf3}
+#mapMsg{padding:24px 16px;text-align:center;color:#5b667d;font-size:16px}
+#mapWrap{position:relative;isolation:isolate}
+/* ---- แผนที่ + ปุ่มเปิด/ปิดภาพดาวเทียม ---- */
+.map-btn{position:absolute;top:10px;right:10px;z-index:1000;background:#fff;color:#1B3A6B;border:2px solid #1B3A6B;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.map-btn.on{background:#1B3A6B;color:#fff}
+.sat-msg{position:absolute;left:10px;bottom:26px;z-index:1000;background:rgba(194,59,34,.93);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;max-width:80%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-2px}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.75);display:none;align-items:center;justify-content:center;padding:18px;z-index:999;overflow-y:auto}
+.modal.on{display:flex}
+.modal .in{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:400px;border-top:5px solid var(--gold);margin:auto}
+.modal h3{color:var(--navy);text-align:center;margin-bottom:4px}
+.fullbtn{width:100%;padding:15px;border:none;border-radius:12px;font-size:18px;font-weight:700;margin-top:14px;cursor:pointer}
+a.fullbtn{display:block;text-align:center;text-decoration:none}
+.kv{background:var(--bg);border-radius:14px;padding:16px;line-height:2;font-size:16px}
+.ok-box{text-align:center;padding:30px 20px}
+.ok-box .tick{font-size:60px}
+.ok-box .id{font-size:30px;font-weight:700;color:var(--navy);letter-spacing:1px;margin:10px 0}
+.load{text-align:center;padding:30px;color:#7a8497}
+.spin{display:inline-block;width:30px;height:30px;border:4px solid #dfe5ef;border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+label.fullbtn{display:block;text-align:center}
+.cam{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:1200}
+.cam.on{display:flex}
+.cam-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff;font-size:16px;background:rgba(0,0,0,.6)}
+.cam-x{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;padding:8px 14px;font-size:16px;cursor:pointer}
+.cam-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+.cam-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.cam-stage video.mirror{transform:scaleX(-1)}
+.cam-err{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:24px;color:#fff;text-align:center;background:#111}
+.cam-err p{font-size:17px;line-height:1.7;margin-bottom:8px;white-space:pre-line}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.cam-flash.on{opacity:.8;transition:none}
+.cam-bar{display:flex;align-items:center;justify-content:space-around;padding:18px 12px 26px;background:rgba(0,0,0,.6)}
+.cam-shot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.55);background-clip:padding-box;cursor:pointer}
+.cam-shot:active{transform:scale(.92)}
+.cam-side{min-width:80px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:12px;font-size:17px;cursor:pointer}
+#pickMap{height:min(55vh,420px);min-height:280px;background:#e9edf3;border-radius:10px}
+#pickWrap{position:relative;isolation:isolate;border-radius:10px;overflow:hidden}
+#verBanner{position:fixed;left:0;right:0;top:0;z-index:5000;background:#C23B22;color:#fff;padding:10px 42px 10px 14px;font-size:14px;line-height:1.55;display:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#verBanner b{position:absolute;right:12px;top:8px;cursor:pointer;font-size:20px}
 </style>
 </head>
 <body>
-<header class="topbar" id="topbar"></header>
-<main id="main"></main>
-<div id="mini" hidden></div>
-<nav class="tabbar" id="tabbar" hidden></nav>
-<div id="keybar" class="keybar" hidden></div>
-<div id="toast"></div>
+<div id="verBanner"><span id="verMsg"></span><b onclick="this.parentNode.style.display='none'">✕</b></div>
+<div class="wrap">
+
+<!-- ========== หน้าแรก ========== -->
+<div id="home" class="page on">
+  <header>
+    <!-- โลโก้จริงจะถูกโหลดจาก Drive ผ่านฟังก์ชัน getLogo() ตอนเปิดหน้า (ระหว่างรอใช้รูปสำรองก่อน) -->
+    <img id="logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ตราเทศบาล" onclick="tapLogo()">
+    <h1>แจ้งตัดหญ้าพื้นที่สาธารณะ</h1>
+    <p>เทศบาลตำบลท่าวังทอง อ.เมืองพะเยา จ.พะเยา</p>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="stTotal">-</b><span>แจ้งเดือนนี้</span></div>
+    <div class="stat"><b id="stDone">-</b><span>เสร็จแล้ว</span></div>
+    <div class="stat"><b id="stDoing">-</b><span>กำลังทำ</span></div>
+  </div>
+  <div class="main">
+    <button class="big-btn" onclick="go('form')">🌿 แจ้งตัดหญ้า</button>
+    <div class="grid">
+      <div class="card" onclick="go('track')"><span class="ic">🔍</span><b>ติดตามสถานะ</b></div>
+      <div class="card" onclick="go('mapPage')"><span class="ic">🗺️</span><b>แผนที่จุดตัดหญ้า</b></div>
+      <div class="card wide" onclick="openCrew()"><span class="ic">👷</span><b>งานสำหรับชุดตัดหญ้า</b></div>
+    </div>
+  </div>
+  <footer>โทร 054-412953 · 054-870811<br>131 หมู่ 4 ถ.พะเยา-ป่าแดด จ.พะเยา 56000<div id="verInfo" style="font-size:11px;opacity:.55;margin-top:8px"></div></footer>
+</div>
+
+<!-- ========== ฟอร์มแจ้ง ========== -->
+<div id="form" class="page">
+  <div class="topbar"><span class="bk" onclick="go('home')">←</span> แจ้งตัดหญ้า</div>
+  <div class="steps"><div class="on" id="s1"></div><div id="s2"></div><div id="s3"></div></div>
+
+  <div id="p1">
+    <div class="step-title">ขั้นที่ 1 จาก 3 — ข้อมูลผู้แจ้ง</div>
+    <div class="pad">
+      <label for="fName">ชื่อ-นามสกุล <i>*</i></label><input id="fName" type="text" placeholder="เช่น สมชาย ใจดี" autocomplete="name" enterkeyhint="next" autocorrect="off" spellcheck="false">
+      <label for="fPhone">เบอร์โทรศัพท์ <i>*</i></label><input id="fPhone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" autocomplete="tel" enterkeyhint="next">
+      <div class="hint">ใช้เบอร์นี้ค้นหาเรื่องของท่านในหน้าติดตามสถานะ</div>
+      <label>หมู่ที่ / ชุมชน <i>*</i></label><select id="fMoo"></select>
+    </div>
+    <div class="nav"><button class="back" onclick="go('home')">ยกเลิก</button><button class="next" onclick="step(2)">ถัดไป →</button></div>
+  </div>
+
+  <div id="p2" style="display:none">
+    <div class="step-title">ขั้นที่ 2 จาก 3 — สถานที่และรูปถ่าย</div>
+    <div class="pad">
+      <label>จุดที่ต้องการให้ตัด <i>*</i></label><input id="fLoc" type="text" placeholder="เช่น ซอยข้างวัด ตรงข้ามบ้านเลขที่ 42" enterkeyhint="done">
+      <label>ประเภทพื้นที่</label>
+      <select id="fType"><option>ทั้งซอย</option><option>ที่รกร้างข้างทาง</option><option>ทั้งพื้นที่</option><option>อื่นๆ</option></select>
+      <label>ตำแหน่งบนแผนที่ (ไม่บังคับ)</label>
+      <div class="box" id="gpsBox" onclick="askGPS()">📍 กดเพื่อใช้ตำแหน่งปัจจุบัน</div>
+      <label>รูปถ่ายจุดที่ต้องการให้ตัด <i>*</i></label>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="pickPhoto(this,1)">
+      <input type="file" id="fil" accept="image/*" multiple hidden onchange="pickPhoto(this,1)">
+      <div class="photo-btns">
+        <button onclick="openCamera(1)">📷 ถ่ายรูป</button>
+        <button onclick="$('fil').click()">🖼️ เลือกจากเครื่อง</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="hint">บังคับ 1 รูป เพิ่มได้อีกไม่เกิน 2 รูป · ระบบย่อขนาดให้อัตโนมัติ</div>
+      <label>รายละเอียดเพิ่มเติม</label>
+      <textarea id="fNote" rows="3" placeholder="เช่น หญ้าสูงบังทางแยก มองไม่เห็นรถ"></textarea>
+      <div id="nearBox"></div>
+    </div>
+    <div class="nav"><button class="back" onclick="step(1)">← ย้อนกลับ</button><button class="next" onclick="step(3)">ถัดไป →</button></div>
+  </div>
+
+  <div id="p3" style="display:none">
+    <div class="step-title">ขั้นที่ 3 จาก 3 — ตรวจทานข้อมูล</div>
+    <div class="pad"><div class="kv" id="review"></div></div>
+    <div class="nav"><button class="back" onclick="step(2)">← แก้ไข</button>
+      <button class="next grn" id="btnSend" onclick="sendReport()">ส่งเรื่อง ✓</button></div>
+  </div>
+
+  <div id="p4" style="display:none">
+    <div class="ok-box">
+      <div class="tick">✅</div>
+      <h2 style="color:var(--green)">ส่งเรื่องสำเร็จ</h2>
+      <p style="margin-top:12px;color:#5b667d">กรุณาจดเลขที่เรื่องนี้ไว้เพื่อติดตามสถานะ</p>
+      <div class="id" id="okId"></div>
+      <p style="color:#5b667d" id="okDate"></p>
+      <button class="fullbtn" style="background:var(--navy);color:#fff" onclick="copyId()">📋 คัดลอกเลขที่เรื่อง</button>
+      <button class="fullbtn" style="background:#e6ebf3;color:var(--navy)" onclick="resetForm()">กลับหน้าแรก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ติดตามสถานะ ========== -->
+<div id="track" class="page">
+  <div class="topbar"><span class="bk" onclick="go('home')">←</span> ติดตามสถานะ</div>
+  <div class="pad" style="padding-top:16px">
+    <label>กรอกเบอร์โทร หรือ เลขที่เรื่อง</label>
+    <input id="qEl" placeholder="081-234-5678 หรือ TWT-2569-0024">
+    <div class="hint">กรอกอย่างใดอย่างหนึ่ง แล้วกดค้นหา</div>
+    <button class="fullbtn grn" onclick="doTrack()">🔍 ค้นหา</button>
+  </div>
+  <div id="trackResult"></div>
+</div>
+
+<!-- ========== แผนที่ ========== -->
+<div id="mapPage" class="page">
+  <div class="topbar"><span class="bk" onclick="go('home')">←</span> แผนที่จุดตัดหญ้า</div>
+  <div class="legend">
+    <span><i style="background:#8894a8"></i>รับเรื่อง</span>
+    <span><i style="background:#E08A00"></i>รอชุดรับงาน</span>
+    <span><i style="background:#5B7FC7"></i>กำลังทำ</span>
+    <span><i style="background:#1E8E5A"></i>เสร็จสิ้น</span>
+    <span><i style="background:#C23B22"></i>ทำไม่ได้</span>
+  </div>
+  <div id="mapMsg" style="display:none"></div>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <button class="map-btn" id="btnSat" onclick="toggleSat()">🛰️ ภาพดาวเทียม: ปิด</button>
+    <div class="sat-msg" id="satMsg" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ========== ชุดตัดหญ้า ========== -->
+<div id="crew" class="page">
+  <div class="topbar"><span class="bk" onclick="go('home')">←</span> งานสำหรับชุดตัดหญ้า
+    <span class="lo"><span id="crewWho"></span><a id="lnkAdminTop" style="display:none" onclick="gotoAdmin()">⚙️ หน้าจัดการระบบ</a><a onclick="crewLogout()">ออกจากระบบ</a></span></div>
+  <div class="tabs">
+    <button class="on" onclick="crewTab(this,'รอชุดรับงาน')">งานใหม่รอรับ</button>
+    <button onclick="crewTab(this,'กำลังดำเนินการ')">กำลังทำ</button>
+    <button onclick="crewTab(this,'เสร็จสิ้น')">เสร็จแล้ว</button>
+    <button onclick="crewTab(this,'ไม่สามารถดำเนินการได้')">ทำไม่ได้</button>
+  </div>
+  <div id="crewList"></div>
+</div>
+</div>
+
+<!-- ========== โมดัลล็อกอิน ========== -->
+<div class="modal" id="mLogin"><div class="in">
+  <h3>เข้าสู่ระบบเจ้าหน้าที่</h3>
+  <p style="text-align:center;font-size:14px;color:#7a8497">เทศบาลตำบลท่าวังทอง</p>
+  <label>ชื่อผู้ใช้</label><input id="lgU" placeholder="username" autocapitalize="none" autocomplete="username">
+  <label>รหัสผ่าน</label><input id="lgP" type="password" placeholder="••••••" autocomplete="current-password">
+  <p id="lgMsg" style="color:var(--red);font-size:15px;margin-top:10px"></p>
+  <button class="fullbtn" id="btnLogin" style="background:var(--navy);color:#fff" onclick="doLogin()">เข้าสู่ระบบ</button>
+  <button class="fullbtn" style="background:#e6ebf3;color:var(--navy);margin-top:8px" onclick="mod('mLogin',0)">ยกเลิก</button>
+</div></div>
+
+<!-- ========== กำลังเปิดหน้าจัดการระบบ (แสดงชั่วคราว) ========== -->
+<div class="modal" id="mOpen"><div class="in" style="text-align:center">
+  <div class="spin"></div>
+  <h3 style="margin-top:12px">กำลังเปิดหน้าจัดการระบบ...</h3>
+  <a class="fullbtn" id="lnkOpen" style="display:none;background:var(--navy);color:#fff" target="_top" href="#">หน้าไม่เปลี่ยน? กดที่นี่ ⚙️</a>
+  <button class="fullbtn" style="background:#e6ebf3;color:var(--navy);margin-top:8px" onclick="mod('mOpen',0)">ยกเลิก</button>
+</div></div>
+
+<!-- ========== กล้องในหน้าเว็บ (ใช้ทั้งประชาชนและชุดตัดหญ้า) ========== -->
+<div class="cam" id="mCam">
+  <div class="cam-top"><span id="camCount">ถ่ายแล้ว 0 / 3 รูป</span><button class="cam-x" onclick="closeCamera()">✕ ปิด</button></div>
+  <div class="cam-stage">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-err" id="camErr">
+      <p id="camErrMsg"></p>
+      <label id="camNativeLbl" for="cam" class="fullbtn" style="background:var(--gold);color:#3a2c00">📷 ถ่ายด้วยกล้องของเครื่อง</label>
+    </div>
+    <div class="cam-flash" id="camFlash"></div>
+  </div>
+  <div class="cam-bar" id="camBar">
+    <button class="cam-side" id="btnSwitch" onclick="switchCamera()" style="visibility:hidden">🔄 สลับ</button>
+    <button class="cam-shot" id="btnShot" onclick="shoot()" aria-label="ถ่ายรูป"></button>
+    <button class="cam-side" onclick="closeCamera()">✓ เสร็จ</button>
+  </div>
+</div>
+
+<!-- ========== โมดัลปิดงาน ========== -->
+<div class="modal" id="mFinish"><div class="in">
+  <h3>บันทึกผลการดำเนินงาน</h3>
+  <p style="text-align:center;color:#7a8497;font-size:15px" id="fnId"></p>
+  <label>รูปหลังดำเนินการ <i style="color:var(--red)">*</i></label>
+  <input type="file" id="cam2" accept="image/*" capture="environment" hidden onchange="pickPhoto(this,2)">
+  <input type="file" id="fil2" accept="image/*" multiple hidden onchange="pickPhoto(this,2)">
+  <div class="photo-btns">
+    <button onclick="openCamera(2)">📷 ถ่ายรูป</button>
+    <button onclick="$('fil2').click()">🖼️ เลือกไฟล์</button>
+  </div>
+  <div class="thumbs" id="thumbs2"></div>
+  <label>ตำแหน่งจุดตัดหญ้าจริง <span style="font-weight:400;color:#7a8497">(ไม่บังคับ)</span></label>
+  <div class="box" id="fnGpsBox" style="cursor:default;margin-top:6px"></div>
+  <div class="photo-btns">
+    <button id="btnFnGps" onclick="fnUseGps()">📍 ใช้ตำแหน่งปัจจุบัน</button>
+    <button onclick="fnPickMap()">🗺️ เลือกจากแผนที่</button>
+  </div>
+  <label>จำนวนเจ้าหน้าที่ (คน)</label><input id="fnPeople" type="number" min="0" max="999" value="4">
+  <label>หมายเหตุผลการทำงาน</label><textarea id="fnNote" rows="3" placeholder="เช่น ตัดหญ้าตลอดแนวซอย เก็บเศษหญ้าเรียบร้อย"></textarea>
+  <button class="fullbtn grn" id="btnFinish" onclick="doFinish()">บันทึกปิดงาน ✓</button>
+  <button class="fullbtn" style="background:#e6ebf3;color:var(--navy);margin-top:8px" onclick="mod('mFinish',0)">ยกเลิก</button>
+</div></div>
+
+<!-- ========== เลือกตำแหน่งบนแผนที่ (ซ้อนบนหน้าต่างปิดงาน) ========== -->
+<div class="modal" id="mPick"><div class="in" style="max-width:520px">
+  <h3 id="pickTitle">📍 ตำแหน่งจุดตัดหญ้าจริง</h3>
+  <p id="pickInfo" style="text-align:center;color:#5b667d;font-size:15px;margin:6px 0 10px"></p>
+  <div id="pickMsg" class="load" style="display:none"></div>
+  <div id="pickWrap"><div id="pickMap"></div>
+    <button class="map-btn" id="btnPickSat" onclick="togglePickSat()">🛰️ ภาพดาวเทียม: ปิด</button>
+    <div class="sat-msg" id="pickSatMsg" style="display:none"></div></div>
+  <div class="nav" style="padding:14px 0 0"><button class="back" onclick="mod('mPick',0)">ยกเลิก</button>
+    <button class="next grn" id="btnPickOk" onclick="pickApply()" disabled>✓ ใช้ตำแหน่งนี้</button></div>
+</div></div>
 
 <script>
-window.addEventListener('error', function (e) {
-  var d = document.getElementById('main');
-  if (!d || d.innerHTML) return;
-  d.innerHTML = '<div style="margin:16px;padding:14px;border:2px solid #dc2626;border-radius:12px;background:#fff;color:#111;font:14px/1.6 sans-serif">' +
-    '<b>แอปเปิดไม่ขึ้น</b><br>' + String(e.message).replace(/</g, '&lt;') + '<br><small>บรรทัด ' + e.lineno + '</small></div>';
+/* ============================================================
+   ตัวช่วยพื้นฐาน
+   ============================================================ */
+/* ============================================================
+   ตรวจเวอร์ชัน + แจ้งข้อผิดพลาดบนหน้าจอ (ช่วยให้รู้ทันทีถ้าวางไฟล์ไม่ครบ หรือยังไม่ได้ Deploy เวอร์ชันใหม่)
+   ============================================================ */
+const HTML_VERSION='2026-12-03-PWA';
+function showBanner(msg){
+  const b=document.getElementById('verBanner'), m=document.getElementById('verMsg'); if(!b||!m) return;
+  m.textContent=msg; b.style.display='block';
+}
+window.addEventListener('error',function(e){ if(e && e.message) showBanner('⚠️ เกิดข้อผิดพลาดในหน้าเว็บ: '+e.message+(e.lineno?' (บรรทัด '+e.lineno+')':'')); });
+window.addEventListener('unhandledrejection',function(e){ const r=e&&e.reason; showBanner('⚠️ เกิดข้อผิดพลาด: '+((r&&r.message)||r)); });
+function checkVersion(){
+  const info=document.getElementById('verInfo');
+  if(info) info.textContent='เวอร์ชัน '+HTML_VERSION;
+  gs('getVersion',[],function(v){
+    if(info) info.textContent='เวอร์ชัน หน้าเว็บ '+HTML_VERSION+' · เซิร์ฟเวอร์ '+v;
+    if(v!==HTML_VERSION) showBanner('⚠️ อัปเดตระบบไม่ครบ: หน้าเว็บเวอร์ชัน '+HTML_VERSION+' แต่เซิร์ฟเวอร์เวอร์ชัน '+v+' — ให้วางไฟล์ Code.gs, index.html และ admin.html ล่าสุดให้ครบทั้ง 3 ไฟล์ แล้วกด Deploy → Manage deployments → Edit → Version: New version');
+  },function(e){
+    if(info) info.textContent='เวอร์ชัน หน้าเว็บ '+HTML_VERSION+' · เซิร์ฟเวอร์: ตรวจไม่ได้';
+    showBanner('⚠️ ตรวจเวอร์ชันเซิร์ฟเวอร์ไม่ได้ — ถ้าเพิ่งอัปเดตไฟล์ ให้ตรวจว่าวาง Code.gs ล่าสุดแล้ว และกด Deploy → Manage deployments → Edit → Version: New version ('+((e&&e.message)||e)+')');
+  });
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,
+  c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const spinner = t => '<div class="load"><div class="spin"></div><p>'+esc(t)+'</p></div>';
+
+// เรียกฟังก์ชันฝั่งเซิร์ฟเวอร์ (Code.gs) — มี handler ผิดพลาดเสมอ จะได้ไม่ค้างเงียบ ๆ
+function gs(fn, args, ok, fail){
+  if(typeof google==='undefined' || !google.script || !google.script.run){
+    if(fail) fail({message:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (เปิดผ่านลิงก์เว็บแอปที่ Deploy แล้วเท่านั้น)'}); return;
+  }
+  google.script.run
+    .withSuccessHandler(r=>{ try{ if(ok) ok(r); }catch(e){ console.error(e); } })
+    .withFailureHandler(e=>{ if(fail) fail(e); else console.error(fn, e); })
+    [fn](...args);
+}
+const errMsg = e => (e && e.message) ? e.message : String(e||'ไม่ทราบสาเหตุ');
+const isExpired = e => /หมดอายุ/.test(errMsg(e));
+
+const MOO=["1 บ้านเจดีย์งาม","2 บ้านห้วยน้ำขาว","3 บ้านป่าแดง","4 บ้านหนองบึง","5 บ้านศาลา","6 บ้านดอกบัว","7 บ้านดอกบัว","8 บ้านเชียงทอง","9 บ้านร่องจ้อง","10 บ้านดอกบัว","11 บ้านดอกบัว","12 บ้านท่าจำบอน","13 บ้านห้วยน้ำขาว","14 บ้านสันขะเจ๊าะ"];
+
+let GPS={lat:'',lng:''}, PHOTOS=[], PHOTOS2=[], TOKEN='', ME=null, CURJOB='', tapCount=0, leafMap=null, APP_URL='';
+let LOGIN_GOAL='crew';   // 'crew' = มาจากปุ่ม "งานสำหรับชุดตัดหญ้า", 'admin' = มาจากการกดโลโก้ 2 ครั้ง
+let CREW_DATA=[], CREW_TAB='รอชุดรับงาน', BUSY=false;
+
+/* ============================================================
+   โลโก้ — โหลดจาก Drive ผ่าน getLogo(); ถ้าไม่ได้ใช้รูปสำรอง (ไม่ปล่อยเป็นวงกลมขาว)
+   ============================================================ */
+const LOGO_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#1B3A6B"/>'+
+  '<text x="50" y="67" font-size="50" text-anchor="middle">🌿</text></svg>');
+function setLogo(u){
+  const el=$('logo');
+  el.onerror=()=>{ el.onerror=null; el.src=LOGO_FALLBACK; };
+  el.src=u;
+}
+
+/* ============================================================
+   นำทางหน้า
+   ============================================================ */
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  $(id).classList.add('on');
+  scrollTo(0,0);
+  if(id==='mapPage') setTimeout(initMap,100);
+}
+function step(n){
+  if(n===2 && !validate1()) return;
+  if(n===3 && !validate2()) return;
+  [1,2,3,4].forEach(i=>{
+    const el=$('p'+i);
+    if(el) el.style.display = (i===n?'block':'none');
+    const s=$('s'+i);
+    if(s) s.className = (i<=n?'on':'');
+  });
+  if(n===3) showReview();
+  scrollTo(0,0);
+}
+function mod(id,on){ $(id).classList.toggle('on',!!on); }
+
+/* ปุ่มลับ: กดโลโก้ 2 ครั้ง = เปิดหน้าล็อกอินเจ้าหน้าที่ */
+function tapLogo(){
+  tapCount++;
+  setTimeout(()=>tapCount=0,600);
+  if(tapCount>=2){ tapCount=0; goStaff(); }
+}
+// เจ้าหน้าที่ที่ล็อกอินอยู่แล้วเข้าหน้าจัดการทันที ไม่งั้นเปิดหน้าล็อกอิน
+function goStaff(){
+  if(TOKEN && ME && (ME.role==='admin'||ME.role==='officer')) gotoAdmin(); else openLogin('admin');
+}
+
+/* ============================================================
+   สถิติหน้าแรก
+   ============================================================ */
+function loadStats(){
+  gs('getStats',[],s=>{
+    if(!s) return;
+    $('stTotal').textContent=s.total; $('stDone').textContent=s.done; $('stDoing').textContent=s.doing;
+  }, ()=>{ /* โหลดสถิติไม่ได้ — ปล่อยเป็น "-" ไม่กระทบการใช้งานอื่น */ });
+}
+
+/* ============================================================
+   ตรวจสอบข้อมูลฟอร์ม
+   ============================================================ */
+function validate1(){
+  if(!$('fName').value.trim()){ alert('กรุณากรอกชื่อ-นามสกุล'); $('fName').focus(); return false; }
+  const ph=$('fPhone').value.replace(/\D/g,'');
+  if(ph.length<9){ alert('กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง'); $('fPhone').focus(); return false; }
+  if(!$('fMoo').value){ alert('กรุณาเลือกหมู่ที่'); $('fMoo').focus(); return false; }
+  return true;
+}
+function validate2(){
+  if(!$('fLoc').value.trim()){ alert('กรุณาระบุจุดที่ต้องการให้ตัด'); $('fLoc').focus(); return false; }
+  if(PHOTOS.length===0){ alert('กรุณาแนบรูปถ่ายอย่างน้อย 1 รูป'); return false; }
+  return true;
+}
+
+/* ============================================================
+   ย่อรูปอัตโนมัติ (มี onerror — ไฟล์ที่เปิดไม่ได้จะไม่ทำให้หน้าค้าง)
+   ============================================================ */
+function compress(file,maxW=1280,q=0.75){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const sc=Math.min(1,maxW/img.width);
+        const cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(img.width*sc)); cv.height=Math.max(1,Math.round(img.height*sc));
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        const data=cv.toDataURL('image/jpeg',q);
+        URL.revokeObjectURL(url);
+        res({mime:'image/jpeg', b64:data.split(',')[1], preview:data});
+      }catch(e){ URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์รูปนี้ไม่ได้')); };
+    img.src=url;
+  });
+}
+async function pickPhoto(input,which){
+  const arr = which===1?PHOTOS:PHOTOS2;
+  const files = Array.from(input.files||[]);
+  input.value='';
+  if($('mCam').classList.contains('on')) closeCamera();
+  for(const f of files){
+    if(arr.length>=3){ alert('แนบรูปได้ไม่เกิน 3 รูป'); break; }
+    try{ arr.push(await compress(f)); }
+    catch(e){ alert('ไม่สามารถใช้รูป "'+f.name+'" ได้ ('+errMsg(e)+')\nลองเลือกรูปอื่น หรือถ่ายใหม่'); }
+  }
+  drawThumbs(which);
+  if(which===1) checkNear();
+}
+function drawThumbs(which){
+  const arr=which===1?PHOTOS:PHOTOS2;
+  $(which===1?'thumbs':'thumbs2').innerHTML=arr.map((p,i)=>
+    `<div class="thumb"><img src="${p.preview}"><b onclick="delPhoto(${which},${i})">×</b></div>`).join('');
+}
+function delPhoto(which,i){
+  (which===1?PHOTOS:PHOTOS2).splice(i,1);
+  drawThumbs(which);
+}
+
+/* ============================================================
+   GPS + เรื่องใกล้เคียง
+   ============================================================ */
+function askGPS(){
+  if(!navigator.geolocation){ alert('อุปกรณ์ไม่รองรับการระบุตำแหน่ง'); return; }
+  const box=$('gpsBox');
+  box.innerHTML='⏳ กำลังค้นหาตำแหน่ง...';
+  navigator.geolocation.getCurrentPosition(p=>{
+    GPS={lat:p.coords.latitude,lng:p.coords.longitude};
+    box.innerHTML='✅ บันทึกตำแหน่งแล้ว<br><span class="hint">'+GPS.lat.toFixed(5)+', '+GPS.lng.toFixed(5)+'</span>';
+    checkNear();
+  },()=>{
+    box.innerHTML='📍 กดเพื่อใช้ตำแหน่งปัจจุบัน<br><span class="hint">ไม่ได้รับอนุญาต — ข้ามได้ ไม่บังคับ</span>';
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+function checkNear(){
+  if(!$('fLoc').value.trim() && !GPS.lat) return;
+  gs('checkNearby',[GPS.lat, GPS.lng, $('fMoo').value, $('fLoc').value], list=>{
+    $('nearBox').innerHTML = (!list || !list.length) ? '' :
+      `<div class="alert">⚠️ พบเรื่องใกล้เคียงที่แจ้งไว้แล้ว ${list.length} เรื่อง<br>` +
+      list.map(n=>`<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9c47a">
+        <b>${esc(n.id)}</b><br>${esc(n.loc)}<br><span class="hint">${esc(n.status)} · แจ้ง ${esc(n.date)}</span></div>`).join('') +
+      `<div class="hint" style="margin-top:10px">หากไม่ใช่จุดเดียวกัน กดถัดไปเพื่อแจ้งเรื่องใหม่ได้เลย</div></div>`;
+  }, ()=>{});
+}
+
+/* ============================================================
+   ตรวจทาน + ส่งเรื่อง
+   ============================================================ */
+function showReview(){
+  $('review').innerHTML=`<b>ผู้แจ้ง:</b> ${esc($('fName').value)}<br><b>เบอร์โทร:</b> ${esc($('fPhone').value)}<br>
+    <b>หมู่ที่:</b> ${esc($('fMoo').value)}<br><b>จุดที่ตัด:</b> ${esc($('fLoc').value)}<br>
+    <b>ประเภท:</b> ${esc($('fType').value)}<br><b>รูปภาพ:</b> ${PHOTOS.length} รูป<br>
+    <b>พิกัด:</b> ${GPS.lat ? 'บันทึกแล้ว' : 'ไม่ได้ระบุ'}<br>
+    <b>รายละเอียด:</b> ${esc($('fNote').value) || '-'}`;
+}
+function sendReport(){
+  if(BUSY) return;
+  if(PHOTOS.length===0){ alert('กรุณาแนบรูปถ่ายอย่างน้อย 1 รูป'); step(2); return; }
+  const b=$('btnSend');
+  BUSY=true; b.disabled=true; b.textContent='กำลังส่ง กรุณารอ...';
+  const done=()=>{ BUSY=false; b.disabled=false; b.textContent='ส่งเรื่อง ✓'; };
+  gs('submitReport',[{
+      name:$('fName').value.trim(), phone:$('fPhone').value.trim(), moo:$('fMoo').value,
+      location:$('fLoc').value.trim(), type:$('fType').value, note:$('fNote').value.trim(),
+      lat:GPS.lat, lng:GPS.lng, photos:PHOTOS
+    }],
+    r=>{
+      done();
+      if(!r || !r.id){ alert('ส่งเรื่องไม่สำเร็จ (ไม่ได้รับเลขที่เรื่อง) กรุณาลองใหม่'); return; }
+      $('okId').textContent=r.id; $('okDate').textContent='วันที่แจ้ง '+r.dateText;
+      step(4); document.querySelectorAll('.steps div').forEach(d=>d.className='on');
+    },
+    e=>{ done(); alert('เกิดข้อผิดพลาด: '+errMsg(e)); });
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement('textarea');
+  ta.value=t; ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  if(ok) cb(); else prompt('คัดลอกเลขที่เรื่องนี้ด้วยตนเอง:', t);
+}
+function copyId(){
+  const t=$('okId').textContent, done=()=>alert('คัดลอกเลขที่เรื่องแล้ว');
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));
+  else fallbackCopy(t,done);
+}
+function resetForm(){
+  ['fName','fPhone','fLoc','fNote'].forEach(i=>$(i).value='');
+  $('fMoo').value=''; PHOTOS=[]; GPS={lat:'',lng:''};
+  drawThumbs(1); $('nearBox').innerHTML='';
+  $('gpsBox').innerHTML='📍 กดเพื่อใช้ตำแหน่งปัจจุบัน';
+  step(1); go('home');
+  loadStats();
+}
+
+/* ============================================================
+   ติดตามสถานะ
+   ============================================================ */
+function badgeOf(s){
+  return s==='เสร็จสิ้น'?'b4' : s==='กำลังดำเนินการ'?'b3'
+       : s==='รอชุดรับงาน'?'b2' : (s==='ไม่อนุมัติ'||s==='ไม่สามารถดำเนินการได้')?'b5':'b1';
+}
+const imgs = (arr,cap)=> (arr&&arr.length) ? (cap?`<p style="margin-top:8px"><b>${cap}</b></p>`:'') +
+  arr.map(u=>`<img src="${esc(u)}" loading="lazy" onerror="this.style.display='none'">`).join('') : '';
+function doTrack(){
+  const q=$('qEl').value.trim();
+  if(!q){ alert('กรุณากรอกเบอร์โทรหรือเลขที่เรื่อง'); return; }
+  const box=$('trackResult');
+  box.innerHTML=spinner('กำลังค้นหา...');
+  gs('trackReport',[q], list=>{
+    box.innerHTML = (list && list.length)
+      ? list.map(r=>`<div class="item"><span class="badge ${badgeOf(r.status)}">${esc(r.status)}</span>
+          <h4>${esc(r.id)}</h4><p>${esc(r.loc)} · ${esc(r.moo)}<br>แจ้ง ${esc(r.date)}
+          ${r.crew?'<br>ผู้ดำเนินการ: '+esc(r.crew):''}
+          ${r.done?'<br>เสร็จ '+esc(r.done):''}
+          ${r.reject?'<br>เหตุผล: '+esc(r.reject):''}</p>
+          ${imgs(r.before,'')}
+          ${imgs(r.after,'ภาพหลังดำเนินการ')}
+          </div>`).join('')
+      : '<p style="padding:24px;text-align:center;color:#7a8497">ไม่พบข้อมูล<br>กรุณาตรวจสอบเบอร์โทรหรือเลขที่เรื่องอีกครั้ง</p>';
+  }, e=>{
+    box.innerHTML='<p style="padding:24px;text-align:center;color:#C23B22">ค้นหาไม่สำเร็จ: '+esc(errMsg(e))+'<br>กรุณาลองใหม่อีกครั้ง</p>';
+  });
+}
+
+/* ============================================================
+   แผนที่ — โหลด Leaflet ตอนเปิดหน้านี้เท่านั้น (ลองหลายแหล่ง, มี timeout)
+   ============================================================ */
+const LEAF = [
+  {js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',      css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'},
+  {js:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', css:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'},
+  {js:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',                 css:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'}
+];
+function loadScript(src,ms){
+  return new Promise((ok,no)=>{
+    const s=document.createElement('script'); let t;
+    const kill=()=>{ clearTimeout(t); s.onload=s.onerror=null; };
+    t=setTimeout(()=>{ kill(); s.remove(); no(new Error('timeout')); }, ms);
+    s.onload=()=>{ kill(); ok(); };
+    s.onerror=()=>{ kill(); s.remove(); no(new Error('error')); };
+    s.async=true; s.src=src; document.head.appendChild(s);
+  });
+}
+let leafPromise=null;
+function loadLeaflet(){
+  if(window.L && L.map) return Promise.resolve();
+  if(leafPromise) return leafPromise;
+  leafPromise=(async()=>{
+    for(const c of LEAF){
+      try{
+        await loadScript(c.js, 8000);
+        if(window.L && L.map){
+          const l=document.createElement('link'); l.rel='stylesheet'; l.href=c.css; document.head.appendChild(l);
+          return;
+        }
+      }catch(e){ /* ลองแหล่งถัดไป */ }
+    }
+    throw new Error('load leaflet failed');
+  })().catch(e=>{ leafPromise=null; throw e; });
+  return leafPromise;
+}
+const PIN_COLOR={'รับเรื่อง':'#8894a8','รอชุดรับงาน':'#E08A00','กำลังดำเนินการ':'#5B7FC7',
+                 'เสร็จสิ้น':'#1E8E5A','ไม่อนุมัติ':'#C23B22','ไม่สามารถดำเนินการได้':'#C23B22'};
+const MAP_DEFAULT=[19.1664,99.9032];
+// พื้นแผนที่ 2 แบบ: OSM (ปกติ) และภาพดาวเทียม Esri + ชื่อสถานที่/ถนนซ้อนทับ (เปิด/ปิดได้ด้วยปุ่ม)
+function mkLayers(onFail){
+  const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19});
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:19});
+  const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    {maxNativeZoom:18,maxZoom:19,zIndex:5});
+  let ok=0,bad=0;
+  sat.on('tileload',function(){ ok++; });
+  sat.on('tileerror',function(){ bad++; if(bad>=6 && ok===0 && onFail) onFail(); });   // ภาพดาวเทียมไม่มาเลย -> แจ้งผู้ใช้
+  return {osm:osm,sat:sat,lab:lab};
+}
+function setSatOn(map,ly,on){
+  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.lab.addTo(map); }
+  else  { map.removeLayer(ly.sat); map.removeLayer(ly.lab); ly.osm.addTo(map); }
+}
+function satBtn(id,on){ const b=$(id); b.textContent='🛰️ ภาพดาวเทียม: '+(on?'เปิด':'ปิด'); b.classList.toggle('on',on); }
+function satWarn(id){ const m=$(id); m.textContent='โหลดภาพดาวเทียมไม่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) — ลองกดปุ่มปิดแล้วเปิดใหม่'; m.style.display='block'; }
+let satOn=false, mapLy=null;
+function toggleSat(){
+  satOn=!satOn; satBtn('btnSat',satOn); $('satMsg').style.display='none';
+  if(leafMap && mapLy) setSatOn(leafMap,mapLy,satOn);     // ถ้าแผนที่ยังโหลดไม่เสร็จ จะใช้ค่านี้ตอนสร้างแผนที่
+}
+function initMap(){
+  if(leafMap){ leafMap.invalidateSize(); return; }
+  const msg=$('mapMsg');
+  msg.style.display='block'; msg.innerHTML=spinner('กำลังโหลดแผนที่...');
+  loadLeaflet().then(()=>{
+    if(leafMap) return;
+    leafMap=L.map('map').setView(MAP_DEFAULT,14);
+    mapLy=mkLayers(()=>satWarn('satMsg'));
+    setSatOn(leafMap,mapLy,satOn);
+    msg.style.display='none';
+    setTimeout(()=>leafMap.invalidateSize(),300);
+    gs('getMapPins',[],pins=>{
+      (pins||[]).forEach(p=>{
+        if(!isFinite(p.lat)||!isFinite(p.lng)) return;
+        L.circleMarker([p.lat,p.lng],{radius:11,color:'#fff',weight:2,
+          fillColor:PIN_COLOR[p.status]||'#8894a8',fillOpacity:1}).addTo(leafMap)
+         .bindPopup(`<b>${esc(p.id)}</b><br>${esc(p.loc)}<br>${esc(p.moo)}<br>สถานะ: ${esc(p.status)}${p.done?'<br>เสร็จ '+esc(p.done):''}`);
+      });
+    }, e=>{ msg.style.display='block'; msg.textContent='โหลดจุดบนแผนที่ไม่สำเร็จ: '+errMsg(e); });
+  }).catch(()=>{
+    msg.innerHTML='ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก)'+
+      '<button class="fullbtn grn" onclick="initMap()">🔄 ลองใหม่</button>';
+  });
+}
+
+/* ============================================================
+   ล็อกอินเจ้าหน้าที่
+   ============================================================ */
+function openLogin(goal){ LOGIN_GOAL=goal||'crew'; $('lgMsg').textContent=''; mod('mLogin',1); setTimeout(()=>$('lgU').focus(),50); }
+function openCrew(){ TOKEN ? loadCrew() : openLogin('crew'); }
+function doLogin(){
+  const u=$('lgU').value.trim(), p=$('lgP').value;
+  if(!u||!p){ $('lgMsg').textContent='กรุณากรอกชื่อผู้ใช้และรหัสผ่าน'; return; }
+  const b=$('btnLogin'); b.disabled=true; $('lgMsg').textContent='กำลังตรวจสอบ...';
+  gs('login',[u,p], r=>{
+    b.disabled=false;
+    if(!r || !r.ok){ $('lgMsg').textContent=(r&&r.msg)||'เข้าสู่ระบบไม่สำเร็จ'; return; }
+    TOKEN=r.token; ME=r; $('lgMsg').textContent=''; $('lgP').value=''; mod('mLogin',0);
+    // เข้าจากโลโก้ -> หน้าจัดการระบบทันที / เข้าจากปุ่มงานชุดตัดหญ้า -> หน้างานทันที (ไม่มีหน้าต่างให้เลือกอีก)
+    const staff=(r.role==='admin'||r.role==='officer');
+    if(LOGIN_GOAL==='admin' && staff) gotoAdmin(); else loadCrew();
+  }, e=>{ b.disabled=false; $('lgMsg').textContent=errMsg(e); });
+}
+// ไปหน้าจัดการระบบ: ขอรหัสส่งต่อเซสชัน (ใช้ครั้งเดียว) แล้วเปลี่ยนหน้าไปที่ URL จริงของเว็บแอป
+// (หน้าเว็บอยู่ใน iframe จึงใช้ location.pathname ไม่ได้) — หน้าจัดการจะเข้าสู่ระบบให้อัตโนมัติ
+function gotoAdmin(){
+  if(!TOKEN){ openLogin('admin'); return; }
+  const a=$('lnkOpen'); a.style.display='none'; mod('mOpen',1);
+  gs('createHandoff',[TOKEN], r=>{
+    // PWA: หน้าจัดการเป็นไฟล์ admin.html ในโฟลเดอร์เดียวกัน — ส่งรหัสผ่าน # (ไม่ถูกส่งไปเซิร์ฟเวอร์/ไม่ติด log)
+    const url=new URL('admin.html',location.href).href+'#h='+encodeURIComponent(r.code);
+    a.href=url;
+    try{ window.top.location.href=url; }catch(e){ /* ถ้าถูกบล็อก ให้ใช้ลิงก์สำรองด้านล่าง */ }
+    // ถ้าเบราว์เซอร์บล็อกการเปลี่ยนหน้าอัตโนมัติ (เน็ตช้าจนหมดสิทธิ์จากการกดปุ่ม) จะมีลิงก์ให้กดเองหลัง 2.5 วินาที
+    setTimeout(()=>{ if($('mOpen').classList.contains('on')) a.style.display='block'; },2500);
+  }, e=>{
+    mod('mOpen',0);
+    if(isExpired(e)){ expired(); return; }
+    alert('เปิดหน้าจัดการระบบไม่สำเร็จ: '+errMsg(e));
+  });
+}
+function expired(){ TOKEN=''; ME=null; CREW_DATA=[]; go('home'); alert('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'); openLogin(); }
+function crewLogout(){
+  if(TOKEN) gs('logout',[TOKEN]);
+  TOKEN=''; ME=null; CREW_DATA=[]; go('home');
+}
+
+/* ============================================================
+   หน้าชุดตัดหญ้า
+   ============================================================ */
+function loadCrew(){
+  go('crew');
+  $('crewWho').textContent = ME ? ME.name : '';
+  $('lnkAdminTop').style.display = (ME && ME.role!=='crew') ? 'block' : 'none';
+  $('crewList').innerHTML=spinner('กำลังโหลดงาน...');
+  gs('crewJobs',[TOKEN], d=>{ CREW_DATA=d||[]; drawCrew(); },
+    e=>{
+      if(isExpired(e)){ expired(); return; }
+      $('crewList').innerHTML='<p style="padding:24px;text-align:center;color:#C23B22">'+esc(errMsg(e))+'</p>';
+    });
+}
+function crewTab(b,st){
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); CREW_TAB=st; drawCrew();
+}
+function drawCrew(){
+  const d=CREW_DATA.filter(j=>j.status===CREW_TAB);
+  const canAct = !ME || ME.role!=='officer';      // เจ้าหน้าที่ดูได้อย่างเดียว
+  const showCrew = ME && ME.role!=='crew';        // แอดมิน/เจ้าหน้าที่เห็นทุกชุด จึงแสดงชื่อชุดกำกับ
+  $('crewList').innerHTML = (!canAct ? '<p class="hint" style="padding:10px 16px 0">👁️ โหมดดูอย่างเดียว (เจ้าหน้าที่) — ดูงานของทุกชุด</p>' : '') + (d.length ? d.map(j=>`
+    <div class="item"><span class="badge ${badgeOf(j.status)}">${esc(j.status)}</span>
+    <h4>${esc(j.id)}</h4>
+    <p>${esc(j.loc)} · ${esc(j.moo)}<br>ประเภท: ${esc(j.type)}<br>แจ้ง ${esc(j.date)}
+    ${showCrew && j.crew ? '<br>ชุด: '+esc(j.crew) : ''}
+    ${j.note?'<br>รายละเอียด: '+esc(j.note):''}
+    ${(j.status==='รอชุดรับงาน'||j.status==='กำลังดำเนินการ') && j.workNote?'<br><b>📝 คำสั่งจากผู้อนุมัติ:</b> '+esc(j.workNote):''}
+    ${j.status==='ไม่สามารถดำเนินการได้' && j.reject?'<br>เหตุผล: '+esc(j.reject):''}</p>
+    ${imgs(j.before,'')}
+    ${canAct && j.status==='รอชุดรับงาน'?`<div class="photo-btns">
+      <button style="border-color:var(--green);color:var(--green)" onclick="acceptJob('${esc(j.id)}')">✓ รับงาน</button>
+      <button style="border-color:var(--red);color:var(--red)" onclick="bounceJob('${esc(j.id)}')">✕ ตีกลับ</button></div>`:''}
+    ${canAct && j.status==='กำลังดำเนินการ'?`<button class="fullbtn grn" onclick="openFinish('${esc(j.id)}')">📸 บันทึกผลและปิดงาน</button>`:''}
+    ${(j.lat!==''&&j.lat!=null&&j.lng!=='')?`<a class="fullbtn" style="background:var(--navy);color:#fff" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(j.lat)},${encodeURIComponent(j.lng)}">🧭 นำทางไปจุดงาน</a>`:''}
+    </div>`).join('')
+    : '<p style="padding:30px;text-align:center;color:#7a8497">ไม่มีงานในหมวดนี้</p>');
+}
+// ครอบการเรียกเซิร์ฟเวอร์ที่แก้ข้อมูล: กันกดซ้ำ + แจ้งผิดพลาดเสมอ
+function crewCall(fn,args,after){
+  if(BUSY) return; BUSY=true;
+  gs(fn,args, ()=>{ BUSY=false; after(); },
+    e=>{ BUSY=false; if(isExpired(e)){ expired(); return; } alert('ไม่สำเร็จ: '+errMsg(e)); loadCrew(); });
+}
+function acceptJob(id){
+  if(!confirm('ยืนยันรับงาน '+id+' ?')) return;
+  crewCall('crewAccept',[TOKEN,id],loadCrew);
+}
+function bounceJob(id){
+  const r=prompt('ระบุเหตุผลที่ไม่สามารถดำเนินการได้\n(เช่น เข้าพื้นที่ไม่ได้ / ฝนตก / เป็นที่ดินเอกชน)');
+  if(!r || !r.trim()) return;
+  crewCall('crewBounce',[TOKEN,id,r.trim()],loadCrew);
+}
+function openFinish(id){
+  CURJOB=id; $('fnId').textContent='เลขที่เรื่อง '+id;
+  PHOTOS2=[]; drawThumbs(2); $('fnNote').value=''; $('fnPeople').value=4;
+  const j=CREW_DATA.find(x=>x.id===id), la=j?parseFloat(j.lat):NaN, lo=j?parseFloat(j.lng):NaN;
+  FN.ll=null; FN.orig=(isFinite(la)&&isFinite(lo)) ? {lat:la,lng:lo} : null; fnRender();
+  mod('mFinish',1);
+}
+function doFinish(){
+  if(BUSY) return;
+  if(PHOTOS2.length===0){ alert('กรุณาแนบรูปหลังดำเนินการอย่างน้อย 1 รูป'); return; }
+  const b=$('btnFinish');
+  BUSY=true; b.disabled=true; b.textContent='กำลังบันทึก กรุณารอ...';
+  const done=()=>{ BUSY=false; b.disabled=false; b.textContent='บันทึกปิดงาน ✓'; };
+  gs('crewFinish',[TOKEN, CURJOB, {photos:PHOTOS2, people:$('fnPeople').value, note:$('fnNote').value,
+                                   lat:FN.ll?FN.ll.lat:'', lng:FN.ll?FN.ll.lng:''}],
+    ()=>{ done(); mod('mFinish',0); loadCrew(); },
+    e=>{ done(); if(isExpired(e)){ mod('mFinish',0); expired(); return; } alert('บันทึกไม่สำเร็จ: '+errMsg(e)); });
+}
+
+/* ============================================================
+   ตำแหน่งจุดตัดหญ้าจริง (ตอนปิดงาน) + หน้าต่างแผนที่เลือกตำแหน่ง
+   ============================================================ */
+const FN={ll:null, orig:null};          // ll = ตำแหน่งจริงที่ชุดตัดหญ้าเลือก, orig = พิกัดที่ได้รับแจ้งเดิม
+const f6=n=>Number(n).toFixed(6);
+function fnRender(){
+  const ll=FN.ll, o=FN.orig; let h;
+  if(ll){
+    h='✅ <b>ตำแหน่งจริงที่จะบันทึก</b><br>'+f6(ll.lat)+', '+f6(ll.lng)
+      +(ll.acc?' <span class="hint">(ความแม่นยำ ±'+Math.round(ll.acc)+' ม.)</span>':'')
+      +(o?'<br><span class="hint">แก้จากพิกัดที่ได้รับแจ้ง '+f6(o.lat)+', '+f6(o.lng)+'</span>':'')
+      +'<br><a onclick="fnClear()" style="color:#C23B22;text-decoration:underline;cursor:pointer;font-size:14px">✕ ยกเลิกการแก้พิกัด</a>';
+  } else if(o){
+    h='📍 พิกัดที่ได้รับแจ้ง: '+f6(o.lat)+', '+f6(o.lng)+'<br><span class="hint">ถ้าตรงกับจุดจริงไม่ต้องทำอะไร — ถ้าไม่ตรงกดปุ่มด้านล่างเพื่อแก้</span>';
+  } else {
+    h='ยังไม่มีพิกัดของเรื่องนี้<br><span class="hint">กดปุ่มด้านล่างเพื่อระบุตำแหน่งจริง (ไม่บังคับ)</span>';
+  }
+  $('fnGpsBox').innerHTML=h;
+}
+function fnClear(){ FN.ll=null; fnRender(); }
+function fnUseGps(){
+  if(!navigator.geolocation){ alert('อุปกรณ์ไม่รองรับการระบุตำแหน่ง'); return; }
+  const b=$('btnFnGps'); b.disabled=true; b.textContent='⏳ กำลังหาตำแหน่ง...';
+  const back=()=>{ b.disabled=false; b.textContent='📍 ใช้ตำแหน่งปัจจุบัน'; };
+  navigator.geolocation.getCurrentPosition(p=>{
+    back(); FN.ll={lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy}; fnRender();
+  }, e=>{
+    back(); alert('หาตำแหน่งปัจจุบันไม่ได้ ('+(e&&e.code===1?'ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง':'สัญญาณไม่พอ')+')\nลองกด "เลือกจากแผนที่" แทน');
+  },{enableHighAccuracy:true, timeout:15000, maximumAge:0});
+}
+function fnPickMap(){
+  openPick(FN.ll||FN.orig, ll=>{ FN.ll={lat:ll.lat,lng:ll.lng}; fnRender(); }, FN.orig, '📍 ตำแหน่งจุดตัดหญ้าจริง');
+}
+
+let pickMap=null, pickLy=null, pickMk=null, pickOrigMk=null, pickLL=null, pickSat=false, pickCb=null, pickArgs=null;
+function setPick(ll){
+  pickLL={lat:ll.lat,lng:ll.lng};
+  if(pickMk) pickMk.setLatLng([ll.lat,ll.lng]);
+  else pickMk=L.circleMarker([ll.lat,ll.lng],{radius:13,color:'#fff',weight:3,fillColor:'#C23B22',fillOpacity:1}).addTo(pickMap);
+  $('pickInfo').textContent='ตำแหน่งที่เลือก: '+f6(ll.lat)+', '+f6(ll.lng);
+  $('btnPickOk').disabled=false;
+}
+// init = หมุดเริ่มต้น (สีแดง) / orig = ตำแหน่งเดิมที่ได้รับแจ้ง (สีเทา ไว้เทียบ) / cb(ll) เรียกเมื่อกด "ใช้ตำแหน่งนี้"
+function openPick(init, cb, orig, title){
+  pickArgs=[init,cb,orig,title]; pickCb=cb; pickLL=null;
+  $('pickTitle').textContent=title||'🗺️ เลือกตำแหน่งจากแผนที่';
+  mod('mPick',1); $('btnPickOk').disabled=true;
+  $('pickInfo').textContent = init ? 'แตะตำแหน่งใหม่บนแผนที่เพื่อเลื่อนหมุดสีแดง' : 'แตะบนแผนที่เพื่อปักหมุดตำแหน่ง';
+  const msg=$('pickMsg'); msg.style.display='block'; msg.innerHTML=spinner('กำลังโหลดแผนที่...');
+  loadLeaflet().then(()=>{
+    if(!pickMap){
+      pickMap=L.map('pickMap').setView(MAP_DEFAULT,14);
+      pickLy=mkLayers(()=>satWarn('pickSatMsg'));
+      setSatOn(pickMap,pickLy,pickSat);
+      pickMap.on('click',e=>setPick(e.latlng));
+    }
+    [pickMk,pickOrigMk].forEach(m=>{ if(m) pickMap.removeLayer(m); }); pickMk=null; pickOrigMk=null;
+    msg.style.display='none';
+    setTimeout(()=>{
+      pickMap.invalidateSize();
+      if(orig){    // หมุดเทา = ตำแหน่งเดิมที่ได้รับแจ้ง (อยู่ใต้หมุดแดง พอเลื่อนหมุดแดงไปแล้วจะเห็นจุดเดิมให้เทียบ)
+        pickOrigMk=L.circleMarker([orig.lat,orig.lng],{radius:9,color:'#fff',weight:2,fillColor:'#8894a8',fillOpacity:1}).addTo(pickMap);
+        pickOrigMk.bindTooltip('ตำแหน่งเดิมที่ได้รับแจ้ง');
+      }
+      const base=init||orig;
+      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,14);
+      if(init) setPick(init);
+    },120);
+  }).catch(()=>{
+    msg.innerHTML='ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก)<button class="fullbtn grn" onclick="openPick.apply(null,pickArgs)">🔄 ลองใหม่</button>';
+  });
+}
+function togglePickSat(){
+  pickSat=!pickSat; satBtn('btnPickSat',pickSat); $('pickSatMsg').style.display='none';
+  if(pickMap && pickLy) setSatOn(pickMap,pickLy,pickSat);
+}
+function pickApply(){
+  if(!pickLL) return;
+  const ll=pickLL; mod('mPick',0);
+  if(pickCb) pickCb(ll);
+}
+
+/* ============================================================
+   กล้องในหน้าเว็บ (getUserMedia) — ถ่ายได้จริงโดยไม่เด้งไปคลังรูป
+   ถ้าเบราว์เซอร์/สิทธิ์ไม่อนุญาต จะมีปุ่มสำรองให้ใช้กล้องของเครื่องแทน
+   ============================================================ */
+const CAM={stream:null, which:1, facing:'environment'};
+const camArr = () => CAM.which===1 ? PHOTOS : PHOTOS2;
+const camStatus = () => { $('camCount').textContent='ถ่ายแล้ว '+camArr().length+' / 3 รูป'; };
+function stopStream(){
+  if(CAM.stream){ CAM.stream.getTracks().forEach(t=>t.stop()); CAM.stream=null; }
+  try{ $('camVideo').srcObject=null; }catch(e){}
+}
+function camError(msg){
+  stopStream();
+  $('camErrMsg').textContent=msg;
+  $('camErr').style.display='flex'; $('camBar').style.display='none';
+  $('camNativeLbl').htmlFor = CAM.which===1 ? 'cam' : 'cam2';
+}
+async function startStream(){
+  stopStream();
+  $('camErr').style.display='none'; $('camBar').style.display='flex';
+  const s=await navigator.mediaDevices.getUserMedia({audio:false,
+    video:{facingMode:{ideal:CAM.facing}, width:{ideal:1920}, height:{ideal:1080}}});
+  CAM.stream=s;
+  const v=$('camVideo'); v.srcObject=s; v.classList.toggle('mirror', CAM.facing==='user');
+  try{ await v.play(); }catch(e){}
+  try{
+    const dev=await navigator.mediaDevices.enumerateDevices();
+    $('btnSwitch').style.visibility = dev.filter(d=>d.kind==='videoinput').length>1 ? 'visible' : 'hidden';
+  }catch(e){}
+}
+function camFail(e){
+  const n=e && e.name;
+  camError(
+    (n==='NotAllowedError'||n==='SecurityError') ? 'เปิดกล้องในหน้านี้ไม่ได้\n(ยังไม่ได้อนุญาตให้ใช้กล้อง หรือเบราว์เซอร์นี้ไม่อนุญาต)\nกดปุ่มด้านล่างเพื่อถ่ายด้วยกล้องของเครื่องแทน' :
+    (n==='NotFoundError'||n==='OverconstrainedError') ? 'ไม่พบกล้องในเครื่องนี้\nกดปุ่มด้านล่างเพื่อลองใช้กล้องของเครื่อง หรือปิดแล้วเลือกรูปจากเครื่อง' :
+    'เปิดกล้องไม่สำเร็จ\nกดปุ่มด้านล่างเพื่อถ่ายด้วยกล้องของเครื่องแทน');
+}
+function openCamera(which){
+  CAM.which=which;
+  if(camArr().length>=3){ alert('แนบรูปได้ไม่เกิน 3 รูป'); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){   // เบราว์เซอร์ไม่รองรับ -> ใช้กล้องของเครื่องทันที
+    $(which===1 ? 'cam' : 'cam2').click(); return;
+  }
+  camStatus(); mod('mCam',1);
+  startStream().catch(camFail);
+}
+function switchCamera(){
+  CAM.facing = CAM.facing==='user' ? 'environment' : 'user';
+  startStream().catch(e=>{ CAM.facing = CAM.facing==='user' ? 'environment' : 'user'; camFail(e); });
+}
+function shoot(){
+  const v=$('camVideo'), arr=camArr();
+  if(!v.videoWidth || !v.videoHeight) return;          // กล้องยังไม่พร้อม
+  if(arr.length>=3){ closeCamera(); return; }
+  const sc=Math.min(1,1280/v.videoWidth);
+  const cv=document.createElement('canvas');
+  cv.width=Math.round(v.videoWidth*sc); cv.height=Math.round(v.videoHeight*sc);
+  cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+  const data=cv.toDataURL('image/jpeg',0.75);
+  arr.push({mime:'image/jpeg', b64:data.split(',')[1], preview:data});
+  drawThumbs(CAM.which); if(CAM.which===1) checkNear();
+  const f=$('camFlash'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),70);
+  camStatus();
+  if(arr.length>=3) setTimeout(closeCamera,400);
+}
+function closeCamera(){ stopStream(); mod('mCam',0); }
+// สลับแอปไปมาแล้วกล้องดับ -> เปิดใหม่ให้อัตโนมัติเมื่อกลับมา
+document.addEventListener('visibilitychange',()=>{
+  if(!$('mCam').classList.contains('on') || $('camErr').style.display==='flex') return;
+  if(document.hidden) stopStream(); else startStream().catch(camFail);
 });
-</script>
-<script>
-(function () {
-  'use strict';
 
-  const APP_VERSION = '5.2.0';
-  const NL = String.fromCharCode(10);
-  const K_CFG = 'tiw_cfg';
-  const K_DATA = 'tiw_data';
-  const K_HIDE = 'tiw_hide_install';
-  const K_LOCAL = 'tiw_attempts';
-  const K_FLAGS = 'tiw_flags';
-  const K_SES = 'tiw_session';
-  const K_CHAT = 'tiw_chat2';
-  const LETTERS = ['ก', 'ข', 'ค', 'ง'];
-  const KEYS = ['a', 'b', 'c', 'd'];
-  const MODE_LABEL = { practice: 'ฝึกทำ', mock: 'จำลองสอบ', review: 'ทวนข้อผิด' };
-  const AI_STOP = ['QUOTA', 'NO_KEY', 'BAD_KEY'];
-  const POINT_OPTS = [5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60];
-  const DETAILS = ['สั้น', 'ปกติ', 'ละเอียด'];
-  const SUGGEST = ['สรุปประเด็นสำคัญที่มักออกสอบ', 'มีตัวเลขหรือระยะเวลาอะไรที่ต้องจำบ้าง',
-    'อธิบายให้เข้าใจง่ายเหมือนสอนมือใหม่', 'ยกตัวอย่างสถานการณ์ที่อาจออกเป็นข้อสอบ'];
-  const FOLLOW = ['ขยายความเพิ่มอีกหน่อย', 'ยกตัวอย่างประกอบ', 'สรุปสั้น ๆ ให้จำง่าย', 'มีข้อยกเว้นหรือจุดที่มักออกสอบไหม'];
-
-  const DEFAULT_CFG = { apiUrl: '', pin: '', annId: '', theme: 'auto', font: 'normal',
-    rate: 1, pitch: 1, voice: '', allVoices: false, qaPause: 5,
-    exMode: 'practice', exTopics: [], exCount: 0, exMin: 0, exSmart: true,
-    chatTopic: 'all', aiGeneral: false, ansLen: 'ปกติ', autoSpeak: 'voice', autoSend: true,
-    genTopic: '', genCount: 10, genDiff: 'กลาง', sumPoints: 12, sumDetail: 'ปกติ' };
-
-  let toastTimer = null, examTimer = null, advTimer = null, rateTimer = null, keyBarTimer = null;
-  let syncPromise = null, recog = null, wakeLock = null;
-  let cfg = Object.assign({}, DEFAULT_CFG, loadJSON(K_CFG, {}));
-  cfg.rate = clampRate(cfg.rate);
-  cfg.pitch = clampRate(cfg.pitch);
-  if (!Array.isArray(cfg.exTopics)) cfg.exTopics = [];
-  if (!MODE_LABEL[cfg.exMode]) cfg.exMode = 'practice';
-  let data = loadJSON(K_DATA, null);
-  const state = { view: 'home', topicId: '', listenTopic: 'all', listenMode: 'summary',
-    syncing: false, online: navigator.onLine, installEvt: null,
-    examTab: 'start', ses: loadJSON(K_SES, null), res: null, gridOpen: false,
-    aiTab: 'chat', chatBusy: false, chatStart: 0, chatDraft: '', listening: false, voiceAsked: false,
-    genBusy: false, genStart: 0, genMsg: '', genResult: null, aiMsg: '',
-    busy: {}, queue: [], qRunning: false, docQ: '', docTopic: 'all', openDoc: '' };
-  if (state.ses && (!Array.isArray(state.ses.qs) || !state.ses.qs.length)) state.ses = null;
-  const player = { queue: [], key: '', idx: 0, chunkIdx: 0, playing: false, done: false, token: 0, timer: null, wd: null, utt: null, errs: 0, fast: 0 };
-  const hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-
-  /* =========== ตัวช่วยทั่วไป =========== */
-  function byId(id) { return document.getElementById(id); }
-  function loadJSON(k, d) {
-    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
-  }
-  function saveJSON(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-    catch (e) { toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); return false; }
-  }
-  function saveCfg() { saveJSON(K_CFG, cfg); }
-  function saveData() { if (data) saveJSON(K_DATA, data); }
-  function clampRate(v) { return Math.round(Math.max(0.5, Math.min(2, Number(v) || 1)) * 100) / 100; }
-  function esc(s) {
-    return String(s === undefined || s === null ? '' : s)
-      .split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;')
-      .split('"').join('&quot;').split("'").join('&#39;');
-  }
-  function br(s) { return esc(s).split(NL).join('<br>'); }
-  function shortText(s, n) {
-    s = String(s || '').split(NL).join(' ');
-    return s.length > n ? s.slice(0, n) + '…' : s;
-  }
-  function pad2(n) { return n < 10 ? '0' + n : String(n); }
-  function round1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
-  function secs(t0) { return Math.round((Date.now() - t0) / 1000); }
-  function fmtDate(v) {
-    if (!v) return '-';
-    const d = new Date(v);
-    if (isNaN(d.getTime())) return String(v);
-    return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-  }
-  function fmtClock(sec) {
-    sec = Math.max(0, Math.round(sec));
-    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
-  }
-  function fmtDur(sec) {
-    sec = Math.max(0, Math.round(Number(sec) || 0));
-    const m = Math.floor(sec / 60), s = sec % 60;
-    return m ? m + ' นาที' + (s ? ' ' + s + ' วินาที' : '') : s + ' วินาที';
-  }
-  function toast(msg) {
-    const t = byId('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3800);
-  }
-  function isIOS() {
-    const ua = navigator.userAgent;
-    return ua.indexOf('iPhone') > -1 || ua.indexOf('iPad') > -1 || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  }
-  function isStandalone() {
-    return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  }
-  function isReady() { return !!(cfg.apiUrl && cfg.pin && data); }
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function newId() { return 'EX' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(); }
-  function stat(n, label) { return '<div class="stat"><b>' + n + '</b><span>' + label + '</span></div>'; }
-  function segBtn(act, id, label, cur) {
-    return '<button class="' + (cur === id ? 'on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
-  }
-  function chipBtn(act, id, label, on) {
-    return '<button class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
-  }
-  function selectField(label, key, opts, cur) {
-    return '<label class="field"><span>' + esc(label) + '</span><select data-change="' + key + '">' +
-      opts.map(function (o) {
-        return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
-      }).join('') + '</select></label>';
-  }
-
-  /* =========== ข้อมูล =========== */
-  function list(name) { return (data && Array.isArray(data[name])) ? data[name] : []; }
-  function anns() { return list('announcements'); }
-  function aiInfo() { return (data && data.ai) || {}; }
-  function currentAnn() {
-    const a = anns();
-    return a.find(function (x) { return x.id === cfg.annId; }) || a[0] || null;
-  }
-  function topicsOfAnn() {
-    const all = list('topics');
-    const ann = currentAnn();
-    if (!ann) return all;
-    const ids = list('links').filter(function (l) { return l.announcement_id === ann.id; }).map(function (l) { return l.topic_id; });
-    return ids.length ? all.filter(function (t) { return ids.indexOf(t.id) > -1; }) : all;
-  }
-  function topicById(id) { return list('topics').find(function (t) { return t.id === id; }) || null; }
-  function docById(id) { return list('documents').find(function (d) { return d.id === id; }) || null; }
-  function docsOf(tid) { return list('documents').filter(function (d) { return d.topic_id === tid; }); }
-  function libDocs() {
-    const ids = topicsOfAnn().map(function (t) { return t.id; });
-    return list('documents').filter(function (d) { return !d.topic_id || ids.indexOf(d.topic_id) > -1; });
-  }
-  function docSums(id) {
-    return list('summaries').filter(function (s) { return s.doc_id === id && String(s.text || '').trim(); })
-      .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
-  }
-  function sumTopic(s) {
-    if (s.topic_id) return s.topic_id;
-    const d = docById(s.doc_id);
-    return d ? d.topic_id : '';
-  }
-  function sumsOf(tid) {
-    return list('summaries').filter(function (s) { return sumTopic(s) === tid && String(s.text || '').trim() !== ''; });
-  }
-  function qsOf(tid) { return list('questions').filter(function (q) { return q.topic_id === tid && validQ(q); }); }
-  function appName() { return (data && data.settings && data.settings.app_name) || 'ติวหัวหน้าฝ่ายช่าง'; }
-  function settingNum(k, d) {
-    const v = Number(data && data.settings && data.settings[k]);
-    return v > 0 ? v : d;
-  }
-  function passPct() { return settingNum('pass_percent', 60); }
-  function examCount() { return cfg.exCount || settingNum('exam_default_count', 20); }
-  function examMinutes() { return cfg.exMin || settingNum('exam_default_minutes', 30); }
-  function procCount(tids) {
-    return list('documents').filter(function (d) { return tids.indexOf(d.topic_id) > -1 && d.status === 'ประมวลผลแล้ว'; }).length;
-  }
-
-  /* =========== ข้อมูลข้อสอบ =========== */
-  function validQ(q) { return !!(q && q.question && q.a && q.b && LETTERS.indexOf(String(q.answer)) > -1); }
-  function questionsIn(tids) {
-    return list('questions').filter(function (q) { return tids.indexOf(q.topic_id) > -1 && validQ(q); });
-  }
-  function snapQ(q) {
-    return { id: q.id, topic_id: q.topic_id, question: q.question, a: q.a || '', b: q.b || '', c: q.c || '', d: q.d || '',
-      answer: String(q.answer), explanation: q.explanation || '', reference: q.reference || '' };
-  }
-  function findQ(id) {
-    let pools = [];
-    if (state.ses) pools = pools.concat(state.ses.qs);
-    if (state.res) pools = pools.concat(state.res.qs);
-    if (state.genResult) pools = pools.concat(state.genResult);
-    pools = pools.concat(list('questions'));
-    return pools.find(function (q) { return q.id === id; }) || null;
-  }
-  function selectedTopics() {
-    const topics = topicsOfAnn();
-    const sel = cfg.exTopics.filter(function (id) { return topics.some(function (t) { return t.id === id; }); });
-    return { sel: sel, tids: sel.length ? sel : topics.map(function (t) { return t.id; }) };
-  }
-  function topicLabel(ids) {
-    const arr = (Array.isArray(ids) ? ids : String(ids || '').split(',')).filter(function (x) { return x; });
-    if (!arr.length) return '';
-    if (arr.length > 1) return 'หลายหัวข้อ (' + arr.length + ')';
-    const t = topicById(arr[0]);
-    return t ? t.name : '';
-  }
-  function localAttempts() { return loadJSON(K_LOCAL, []); }
-  function saveLocal(arr) {
-    const uns = arr.filter(function (a) { return !a.synced; });
-    const syn = arr.filter(function (a) { return a.synced; }).slice(-30);
-    saveJSON(K_LOCAL, syn.concat(uns).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; }));
-  }
-  function pendingCount() { return localAttempts().filter(function (a) { return !a.synced; }).length; }
-  function qStats() {
-    const m = {};
-    list('questions').forEach(function (q) {
-      m[q.id] = { n: Number(q.attempts) || 0, w: Number(q.wrongs) || 0, last: String(q.last_result || '') };
-    });
-    const savedAt = (data && data.savedAt) || '';
-    localAttempts().forEach(function (a) {
-      if (a.synced && savedAt && String(a.syncedAt) < savedAt) return;
-      (a.answers || []).forEach(function (x) {
-        if (!m[x.qid]) m[x.qid] = { n: 0, w: 0, last: '' };
-        m[x.qid].n++;
-        if (!x.correct) m[x.qid].w++;
-        m[x.qid].last = x.correct ? 'ถูก' : 'ผิด';
-      });
-    });
-    return m;
-  }
-  function wrongCount(tids) {
-    const st = qStats();
-    return questionsIn(tids).filter(function (q) { return (st[q.id] || {}).last === 'ผิด'; }).length;
-  }
-  function allHistory() {
-    const server = list('history');
-    const ids = {};
-    server.forEach(function (h) { ids[String(h.id)] = true; });
-    return server.concat(localAttempts().filter(function (a) { return !ids[String(a.id)]; }))
-      .filter(function (h) { return Number(h.total) > 0; })
-      .sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-  }
-
-  /* =========== เชื่อมต่อหลังบ้าน =========== */
-  function api(action, extra, timeoutMs) {
-    const body = Object.assign({ action: action, pin: cfg.pin }, extra || {});
-    const ctrl = window.AbortController ? new AbortController() : null;
-    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 45000);
-    return fetch(cfg.apiUrl, {
-      method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) { return r.json(); }).catch(function (err) {
-      clearTimeout(timer);
-      if (err && err.name === 'AbortError') throw new Error('เซิร์ฟเวอร์ตอบช้าเกินไป ลองใหม่อีกครั้ง');
-      throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ต ลิงก์ Web App และการ Deploy แบบ "ทุกคน"');
-    }).then(function (res) {
-      clearTimeout(timer);
-      if (res && res.keys) applyKeys(res.keys);
-      if (res && res.ok && res.note) showKeyNote(res.note);
-      if (!res || !res.ok) {
-        const e = new Error((res && res.error) || 'เกิดข้อผิดพลาด');
-        e.code = res && res.code;
-        throw e;
+/* ============================================================
+   เริ่มทำงาน (ทุกขั้นครอบ try/catch — ขั้นไหนพังก็ไม่ทำให้ปุ่มอื่นตาย)
+   ============================================================ */
+(function boot(){
+  try{
+    const sel=$('fMoo'); sel.innerHTML='';
+    sel.add(new Option('-- เลือกหมู่บ้าน --',''));
+    MOO.forEach(m=>sel.add(new Option('หมู่ที่ '+m,'หมู่ที่ '+m)));
+  }catch(e){ console.error(e); }
+  try{ setLogo(LOGO_FALLBACK); }catch(e){ console.error(e); }
+  try{
+    $('lgP').addEventListener('keydown',ev=>{ if(ev.key==='Enter') doLogin(); });
+    $('lgU').addEventListener('keydown',ev=>{ if(ev.key==='Enter') $('lgP').focus(); });
+    $('qEl').addEventListener('keydown',ev=>{ if(ev.key==='Enter') doTrack(); });
+    $('fLoc').addEventListener('change',checkNear);
+    // กันกรณีแตะช่องกรอกแล้วเบราว์เซอร์ในมือถือไม่ยอมโฟกัส (แป้นพิมพ์ไม่ขึ้น/พิมพ์ไม่ติด): แตะแล้วสั่งโฟกัสซ้ำให้
+    document.addEventListener('touchend',ev=>{
+      const t=ev.target;
+      if(t && (t.tagName==='TEXTAREA' || (t.tagName==='INPUT' && /^(text|tel|number|password|search|email)?$/.test(t.type||'')))){
+        setTimeout(()=>{ if(document.activeElement!==t){ try{ t.focus(); }catch(e){} } },80);
       }
-      return res.data;
-    });
-  }
-
-  function applyKeys(keys) {
-    if (!data) return;
-    data.ai = data.ai || {};
-    data.ai.keys = keys;
-    data.ai.keyCount = keys.length;
-    data.ai.hasKey = keys.length > 0;
-    saveData();
-  }
-
-  function showKeyNote(text) {
-    const b = byId('keybar');
-    if (!b) return;
-    b.innerHTML = '<span class="grow">' + esc(text) + '</span><button class="icon-btn sm" data-act="dismissKey" aria-label="ปิด">✕</button>';
-    b.hidden = false;
-    clearTimeout(keyBarTimer);
-    keyBarTimer = setTimeout(function () { b.hidden = true; }, 20000);
-  }
-
-  function keysHtml() {
-    const ks = aiInfo().keys || [];
-    if (!ks.length) return '<div class="banner">⚠️ ยังไม่มีคีย์ ใส่คีย์แรกด้านล่างเพื่อเปิดใช้ AI</div>';
-    let active = -1;
-    ks.forEach(function (k, i) { if (active < 0 && k.status === 'ok') active = i; });
-    return ks.map(function (k, i) {
-      let badge;
-      if (k.status === 'bad') badge = '<span class="badge bad">ใช้ไม่ได้</span>';
-      else if (k.status === 'quota') badge = '<span class="badge wait">โควตาหมด พักอยู่</span>';
-      else if (i === active) badge = '<span class="badge ok">กำลังใช้</span>';
-      else badge = '<span class="badge">สำรอง</span>';
-      const id = esc(k.id);
-      return '<div class="krow"><div class="grow"><b>' + (i + 1) + '. ' + esc(k.name) + '</b> <span class="small muted">••••' + esc(k.tail) + '</span><div>' + badge + '</div></div>' +
-        '<div class="row">' +
-        (i > 0 ? '<button class="icon-btn sm" data-act="keyMove" data-id="' + id + '" data-dir="-1" aria-label="เลื่อนขึ้น">▲</button>' : '') +
-        (i < ks.length - 1 ? '<button class="icon-btn sm" data-act="keyMove" data-id="' + id + '" data-dir="1" aria-label="เลื่อนลง">▼</button>' : '') +
-        '<button class="btn sm" data-act="keyCheck" data-id="' + id + '">ตรวจ</button>' +
-        '<button class="btn sm danger" data-act="keyDel" data-id="' + id + '">ลบ</button></div></div>';
-    }).join('');
-  }
-
-  function sendFlags() {
-    const fl = loadJSON(K_FLAGS, []);
-    if (!fl.length) return Promise.resolve();
-    return api('flagQuestion', fl[0]).catch(function (err) { if (err.code !== 'NOT_FOUND') throw err; })
-      .then(function () { saveJSON(K_FLAGS, loadJSON(K_FLAGS, []).slice(1)); return sendFlags(); });
-  }
-
-  function syncAll() {
-    if (syncPromise) return syncPromise;
-    if (!navigator.onLine || !cfg.apiUrl || !cfg.pin) return Promise.resolve(false);
-    const todo = localAttempts().filter(function (a) { return !a.synced; });
-    let p = Promise.resolve();
-    if (todo.length) {
-      p = p.then(function () { return api('saveAttempts', { attempts: todo }); }).then(function () {
-        const ids = todo.map(function (a) { return a.id; });
-        const now = new Date().toISOString();
-        const cur = localAttempts();
-        cur.forEach(function (a) { if (ids.indexOf(a.id) > -1 && !a.synced) { a.synced = true; a.syncedAt = now; } });
-        saveLocal(cur);
-      });
-    }
-    p = p.then(sendFlags);
-    syncPromise = p.then(function () { syncPromise = null; return true; }, function (err) { syncPromise = null; throw err; });
-    return syncPromise;
-  }
-
-  function refresh(silent) {
-    if (!cfg.apiUrl || !cfg.pin) return Promise.resolve();
-    if (!navigator.onLine) { if (!silent) toast('ออฟไลน์อยู่ ใช้ข้อมูลที่เก็บในเครื่อง'); return Promise.resolve(); }
-    if (state.syncing) return Promise.resolve();
-    state.syncing = true;
-    renderHeader();
-    return syncAll().catch(function () { /* ส่งรอบหน้า */ }).then(function () {
-      return api('bootstrap');
-    }).then(function (d) {
-      d.savedAt = new Date().toISOString();
-      data = d;
-      saveData();
-      if (!silent) toast('อัปเดตข้อมูลแล้ว ✅');
-    }).catch(function (err) {
-      if (err.code === 'AUTH' || err.code === 'NO_PIN' || err.code === 'LOCKED') toast(err.message + ' (แก้ได้ที่ ⚙️)');
-      else if (!silent || !data) toast(err.message);
-    }).then(function () {
-      state.syncing = false;
-      if (isTyping() || state.listening || state.chatBusy) { renderHeader(); renderTabs(); } else render();
-    });
-  }
-
-  function isTyping() {
-    const ae = document.activeElement;
-    return !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA'));
-  }
-
-  /* =========== ธีม / ไอคอน =========== */
-  function applyTheme() {
-    let t = cfg.theme;
-    if (t === 'auto') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', t);
-    const sizes = { normal: '16px', large: '18px', xlarge: '20px' };
-    document.documentElement.style.fontSize = sizes[cfg.font] || '16px';
-    const col = String((data && data.settings && data.settings.theme_color) || '');
-    if (col.charAt(0) === '#' && (col.length === 7 || col.length === 4)) document.documentElement.style.setProperty('--primary', col);
-  }
-
-  function makeAppleIcon() {
-    try {
-      const c = document.createElement('canvas');
-      c.width = 180; c.height = 180;
-      const g = c.getContext('2d');
-      g.scale(180 / 512, 180 / 512);
-      g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 512, 512);
-      g.fillStyle = '#fbbf24';
-      g.beginPath(); g.arc(256, 300, 120, Math.PI, 0); g.closePath(); g.fill();
-      g.fillRect(106, 296, 300, 34);
-      g.fillStyle = '#f59e0b'; g.fillRect(240, 170, 32, 70);
-      g.strokeStyle = '#ffffff'; g.lineWidth = 28; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(196, 380); g.lineTo(236, 420); g.lineTo(316, 340); g.stroke();
-      byId('appleIcon').setAttribute('href', c.toDataURL('image/png'));
-    } catch (e) { /* ใช้ไอคอนเดิม */ }
-  }
-
-  /* =========== เสียงอ่าน =========== */
-  function hasTTS() { return 'speechSynthesis' in window; }
-  function allVoicesList() {
-    if (!hasTTS()) return [];
-    return window.speechSynthesis.getVoices().slice().sort(function (a, b) { return String(a.lang).localeCompare(String(b.lang)); });
-  }
-  function thaiVoices() {
-    return allVoicesList().filter(function (v) { return String(v.lang || '').toLowerCase().indexOf('th') === 0; });
-  }
-  function voiceLabel(v) {
-    const u = String(v.voiceURI || '').toLowerCase() + ' ' + String(v.name || '').toLowerCase();
-    let q = '';
-    if (u.indexOf('premium') > -1) q = ' ⭐ พรีเมียม';
-    else if (u.indexOf('enhanced') > -1) q = ' ✨ ปรับปรุง';
-    return v.name + q + (cfg.allVoices ? ' [' + v.lang + ']' : '') + (v.localService === false ? ' (ออนไลน์)' : '');
-  }
-  function platformInfo() {
-    const ua = navigator.userAgent || '';
-    let os = 'other';
-    if (isIOS()) os = 'ios';
-    else if (ua.indexOf('Windows') > -1) os = 'windows';
-    else if (ua.indexOf('Macintosh') > -1) os = 'mac';
-    else if (ua.indexOf('CrOS') > -1) os = 'chromeos';
-    else if (ua.indexOf('Android') > -1) os = 'android';
-    else if (ua.indexOf('Linux') > -1) os = 'linux';
-    let browser = 'other';
-    if (ua.indexOf('Edg/') > -1) browser = 'edge';
-    else if (ua.indexOf('Firefox') > -1) browser = 'firefox';
-    else if (ua.indexOf('Chrome') > -1 || ua.indexOf('CriOS') > -1) browser = 'chrome';
-    else if (ua.indexOf('Safari') > -1) browser = 'safari';
-    return { os: os, browser: browser };
-  }
-  function voiceScore(v) {
-    const u = (String(v.voiceURI || '') + ' ' + String(v.name || '')).toLowerCase();
-    let sc = 0;
-    if (/natural|premwadee|niwat|achara/.test(u)) sc += 50;
-    if (u.indexOf('premium') > -1) sc += 40;
-    if (u.indexOf('enhanced') > -1) sc += 30;
-    if (/pattara|kanya|narisa|google/.test(u)) sc += 10;
-    if (v.localService !== false) sc += 5;
-    return sc;
-  }
-  function bestThaiVoice() {
-    const vs = thaiVoices().slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
-    return vs[0] || null;
-  }
-  function pickVoice() {
-    if (cfg.voice) {
-      const f = allVoicesList().find(function (v) { return v.voiceURI === cfg.voice || v.name === cfg.voice; });
-      if (f) return f;
-    }
-    // iPad/iPhone ใช้เสียงที่ตั้งไว้ในเครื่อง ส่วนคอมพิวเตอร์เลือกเสียงไทยที่ดีที่สุดให้เอง
-    return isIOS() ? null : bestThaiVoice();
-  }
-  function voiceHelpHtml() {
-    const p = platformInfo();
-    let t;
-    if (p.os === 'windows') {
-      t = p.browser === 'edge'
-        ? 'Edge มีเสียงไทยออนไลน์ในตัว (เช่น Premwadee, Niwat) ให้ลองตรวจว่าต่ออินเทอร์เน็ตอยู่ แล้วโหลดหน้านี้ใหม่ หรือเพิ่มเสียงไทยใน Windows: การตั้งค่า > เวลาและภาษา > เสียงพูด > เพิ่มเสียง > ไทย'
-        : 'Chrome บน Windows ใช้เสียงที่ติดตั้งใน Windows เท่านั้น ทางที่ง่ายที่สุดคือเปิดแอปนี้ด้วย Microsoft Edge (มีเสียงไทยออนไลน์ชัดๆ ในตัว) หรือเพิ่มเสียงไทยใน Windows: การตั้งค่า > เวลาและภาษา > เสียงพูด > เพิ่มเสียง > ไทย แล้วเปิดเบราว์เซอร์ใหม่';
-    } else if (p.os === 'mac') {
-      t = 'Mac: การตั้งค่าระบบ > การช่วยการเข้าถึง > เนื้อหาที่อ่านออกเสียง > เสียงของระบบ > จัดการเสียง > ไทย (Kanya หรือ Narisa) แล้วเปิดเบราว์เซอร์ใหม่ หรือลองเปิดด้วย Microsoft Edge';
-    } else if (p.os === 'ios') {
-      t = 'iPad: การตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่อ่านออกเสียง > เสียง > ไทย แล้วดาวน์โหลดเสียง จากนั้นปิดแล้วเปิดแอปใหม่';
-    } else {
-      t = 'ลองเปิดแอปนี้ด้วย Microsoft Edge หรือ Chrome แล้วติดตั้งเสียงภาษาไทยในระบบปฏิบัติการของเครื่อง';
-    }
-    return '<div class="banner small"><div>⚠️ ยังไม่พบเสียงภาษาไทยในเครื่องนี้ จึงอ่านออกเสียงไทยไม่ได้<br>' + esc(t) + '</div></div>';
-  }
-  function voiceDiagHtml() {
-    const p = platformInfo();
-    const all = allVoicesList();
-    const th = thaiVoices();
-    const cur = pickVoice();
-    return '<details class="small muted"><summary>🔍 รายละเอียดเสียงในเครื่องนี้</summary><div>ระบบ: ' + esc(p.os) + ' · เบราว์เซอร์: ' + esc(p.browser) +
-      '<br>เสียงทั้งหมด ' + all.length + ' เสียง · เสียงไทย ' + th.length + ' เสียง' +
-      (th.length ? ': ' + th.map(function (v) { return esc(v.name) + (v.localService === false ? ' (ออนไลน์)' : ''); }).join(', ') : '') +
-      '<br>เสียงที่ใช้อยู่: ' + (cur ? esc(cur.name) : (isIOS() ? 'ตามค่าเริ่มต้นของ iPad' : 'ไม่มี')) + '</div></details>';
-  }
-  function thaiWords(str) {
-    try {
-      if (window.Intl && Intl.Segmenter) {
-        return Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(str), function (x) { return x.segment; });
-      }
-    } catch (e) { /* ใช้วิธีหั่นตามความยาวแทน */ }
-    return null;
-  }
-  function splitLong(w, max) {
-    const out = [];
-    const words = thaiWords(w);
-    if (words) {
-      let cur = '';
-      words.forEach(function (x) {
-        while (x.length > max) {
-          if (cur) { out.push(cur); cur = ''; }
-          out.push(x.slice(0, max));
-          x = x.slice(max);
-        }
-        if (cur && (cur.length + x.length) > max) { out.push(cur); cur = x; }
-        else cur += x;
-      });
-      if (cur) out.push(cur);
-    } else {
-      while (w.length > max) { out.push(w.slice(0, max)); w = w.slice(max); }
-      if (w) out.push(w);
-    }
-    return out;
-  }
-  function chunkText(text) {
-    const soft = isIOS() ? 140 : 100;
-    const hard = isIOS() ? 200 : 120;
-    const out = [];
-    String(text || '').split(NL).forEach(function (line) {
-      let cur = '';
-      line.split(' ').forEach(function (w) {
-        if (!w) return;
-        if (w.length > hard) {
-          if (cur) { out.push(cur); cur = ''; }
-          const parts = splitLong(w, hard);
-          for (let i = 0; i < parts.length - 1; i++) out.push(parts[i]);
-          w = parts[parts.length - 1] || '';
-        }
-        if (!w) return;
-        if (cur && (cur.length + w.length + 1) > soft) { out.push(cur); cur = w; }
-        else cur = cur ? cur + ' ' + w : w;
-      });
-      if (cur) out.push(cur);
-    });
-    return out;
-  }
-  function qaChunks(q) {
-    let c = chunkText('คำถาม. ' + q.question);
-    KEYS.forEach(function (k, i) { if (q[k]) c = c.concat(chunkText('ข้อ ' + LETTERS[i] + '. ' + q[k])); });
-    c.push((Number(cfg.qaPause) || 5) * 1000);
-    const ai = LETTERS.indexOf(String(q.answer));
-    c = c.concat(chunkText('เฉลย ข้อ ' + q.answer + (ai > -1 && q[KEYS[ai]] ? '. ' + q[KEYS[ai]] : '')));
-    if (q.explanation) c = c.concat(chunkText('คำอธิบาย. ' + q.explanation));
-    return c;
-  }
-  function buildQueue(mode, tkey) {
-    const tids = tkey === 'all' ? topicsOfAnn().map(function (t) { return t.id; }) : [tkey];
-    const q = [];
-    tids.forEach(function (tid) {
-      const t = topicById(tid);
-      const tname = t ? t.name : '';
-      if (mode === 'qa') {
-        qsOf(tid).forEach(function (x) { q.push({ id: x.id, title: tname, text: x.question, answer: x.answer, chunks: qaChunks(x) }); });
-      } else {
-        sumsOf(tid).forEach(function (s) {
-          const d = docById(s.doc_id);
-          q.push({ id: s.id, title: d ? d.title : tname, text: s.text, chunks: chunkText(s.text) });
-        });
-      }
-    });
-    return q;
-  }
-  function selKey() { return state.listenMode + '|' + (state.listenTopic || 'all'); }
-  function playSelection(start) {
-    const key = selKey();
-    if (player.key !== key || !player.queue.length) {
-      player.queue = buildQueue(state.listenMode, state.listenTopic || 'all');
-      player.key = key;
-    }
-    if (!player.queue.length) { toast('ไม่มีรายการให้ฟัง'); return; }
-    playItem(start || 0);
-  }
-  function speakText(key, title, text) {
-    player.queue = [{ id: key, title: title, text: text, chunks: chunkText(text) }];
-    player.key = 'one|' + key;
-    playItem(0);
-  }
-  function ttsFail(msg) {
-    player.playing = false;
-    player.token++;
-    clearTimeout(player.timer);
-    clearTimeout(player.wd);
-    try { window.speechSynthesis.cancel(); } catch (e) { /* ไม่เป็นไร */ }
-    keepAwake(false);
-    updatePlayerUI();
-    toast(msg);
-    if ((state.view === 'listen' || state.view === 'settings') && !isTyping()) render();
-  }
-  function waitVoices(cb) {
-    const ss = window.speechSynthesis;
-    if (ss.getVoices().length) { cb(); return; }
-    let done = false;
-    function go() { if (done) return; done = true; cb(); }
-    try { ss.addEventListener('voiceschanged', go, { once: true }); } catch (e) { /* ไม่เป็นไร */ }
-    setTimeout(go, 1500);
-  }
-  function startSpeak(tk) {
-    if (!hasTTS()) { toast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน'); player.playing = false; updatePlayerUI(); return; }
-    clearTimeout(player.timer);
-    player.errs = 0;
-    player.fast = 0;
-    const ss = window.speechSynthesis;
-    waitVoices(function () {
-      if (tk !== player.token || !player.playing) return;
-      if (!isIOS() && allVoicesList().length && !thaiVoices().length && !cfg.voice) {
-        ttsFail('เครื่องนี้ยังไม่มีเสียงภาษาไทย ดูวิธีเพิ่มเสียงที่ ⚙️ ตั้งค่า > เสียงอ่าน');
-        return;
-      }
-      try { ss.resume(); } catch (e) { /* ไม่เป็นไร */ }
-      if (ss.speaking || ss.pending) {
-        ss.cancel();
-        player.timer = setTimeout(function () { speakChunk(tk); }, 150);
-      } else speakChunk(tk);
-    });
-  }
-  function speakChunk(tk) {
-    if (tk !== player.token || !player.playing) return;
-    clearTimeout(player.wd);
-    const item = player.queue[player.idx];
-    if (!item) { finishAll(); return; }
-    if (player.chunkIdx >= item.chunks.length) {
-      if (player.idx + 1 < player.queue.length) {
-        player.idx++;
-        player.chunkIdx = 0;
-        updatePlayerUI();
-        player.timer = setTimeout(function () { speakChunk(tk); }, 600);
-      } else finishAll();
-      return;
-    }
-    const c = item.chunks[player.chunkIdx];
-    if (typeof c === 'number') {
-      player.timer = setTimeout(function () { if (tk === player.token) { player.chunkIdx++; speakChunk(tk); } }, c);
-      return;
-    }
-    const ss = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(c);
-    const v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'th-TH';
-    u.rate = cfg.rate;
-    u.pitch = cfg.pitch;
-    const at = player.chunkIdx;
-    let startedAt = Date.now();
-    u.onstart = function () { startedAt = Date.now(); };
-    u.onend = function () {
-      if (tk !== player.token) return;
-      clearTimeout(player.wd);
-      // เสียงที่อ่านไม่ได้จริงมักจบทันทีโดยไม่มีเสียง ถ้าเกิดซ้ำหลายครั้งให้หยุดและบอกผู้ใช้
-      if (!isIOS() && c.length >= 10 && Date.now() - startedAt < 120) player.fast++; else player.fast = 0;
-      if (player.fast >= 3) { ttsFail('เสียงอ่านไม่ทำงานบนเครื่องนี้ ลองเลือกเสียงอื่นที่ ⚙️ ตั้งค่า > เสียงอ่าน หรือเปิดด้วย Microsoft Edge'); return; }
-      player.errs = 0;
-      player.chunkIdx++;
-      speakChunk(tk);
-    };
-    u.onerror = function (ev) {
-      if (tk !== player.token) return;
-      const er = ev && ev.error;
-      if (er === 'interrupted' || er === 'canceled') return;
-      clearTimeout(player.wd);
-      if (er === 'not-allowed') { ttsFail('เบราว์เซอร์ยังไม่อนุญาตให้เล่นเสียง ลองกดปุ่ม ▶ อีกครั้ง'); return; }
-      if (er === 'language-unavailable' || er === 'voice-unavailable' || er === 'synthesis-unavailable') {
-        ttsFail('เครื่องนี้ไม่มีเสียงภาษาไทยที่ใช้ได้ ดูวิธีเพิ่มเสียงที่ ⚙️ ตั้งค่า > เสียงอ่าน');
-        return;
-      }
-      player.errs++;
-      if (player.errs >= 3) { ttsFail('อ่านออกเสียงไม่สำเร็จ (' + (er || 'ผิดพลาด') + ') ลองเลือกเสียงอื่นที่ ⚙️ ตั้งค่า'); return; }
-      player.chunkIdx++;
-      speakChunk(tk);
-    };
-    player.utt = u; // เก็บอ้างอิงไว้ ไม่งั้น Chrome อาจเก็บกวาดทิ้งกลางคันจนไม่เล่นต่อ
-    // กันค้าง: ถ้าท่อนนี้ไม่จบภายในเวลาที่ควรจะจบ ให้ข้ามไปท่อนถัดไป
-    player.wd = setTimeout(function () {
-      if (tk !== player.token || player.chunkIdx !== at) return;
-      try { ss.cancel(); } catch (e) { /* ไม่เป็นไร */ }
-      player.chunkIdx++;
-      player.timer = setTimeout(function () { speakChunk(tk); }, 120);
-    }, 8000 + (c.length * 350) / Math.max(0.5, cfg.rate));
-    ss.speak(u);
-  }
-  function playItem(i) {
-    if (i < 0 || i >= player.queue.length) return;
-    player.token++;
-    player.idx = i;
-    player.chunkIdx = 0;
-    player.playing = true;
-    player.done = false;
-    keepAwake(true);
-    startSpeak(player.token);
-    updatePlayerUI();
-  }
-  function finishAll() {
-    player.playing = false;
-    player.done = true;
-    keepAwake(false);
-    updatePlayerUI();
-    if (player.queue.length > 1) toast('ฟังจบแล้ว 🎉');
-  }
-  function pauseSpeech() {
-    player.playing = false;
-    player.token++;
-    clearTimeout(player.timer);
-    clearTimeout(player.wd);
-    try { window.speechSynthesis.cancel(); } catch (e) { /* ไม่เป็นไร */ }
-    keepAwake(false);
-    updatePlayerUI();
-  }
-  function resumeSpeech() {
-    if (player.done) { playItem(0); return; }
-    player.playing = true;
-    player.token++;
-    keepAwake(true);
-    startSpeak(player.token);
-    updatePlayerUI();
-  }
-  function togglePlay() { if (player.queue.length) { if (player.playing) pauseSpeech(); else resumeSpeech(); } }
-  function stopAll() {
-    pauseSpeech();
-    player.queue = [];
-    player.key = '';
-    player.idx = 0;
-    player.chunkIdx = 0;
-    updatePlayerUI();
-  }
-  function nextItem() {
-    if (!player.queue.length) return;
-    if (player.idx + 1 < player.queue.length) playItem(player.idx + 1); else toast('รายการสุดท้ายแล้ว');
-  }
-  function prevItem() {
-    if (!player.queue.length) return;
-    if (player.chunkIdx > 1 || player.idx === 0) playItem(player.idx); else playItem(player.idx - 1);
-  }
-  function restartChunk() {
-    clearTimeout(rateTimer);
-    rateTimer = setTimeout(function () { if (player.playing) { player.token++; startSpeak(player.token); } }, 350);
-  }
-  function setRate(v) {
-    cfg.rate = clampRate(v);
-    saveCfg();
-    const lb = document.querySelectorAll('.rateVal');
-    for (let i = 0; i < lb.length; i++) lb[i].textContent = cfg.rate.toFixed(2) + 'x';
-    const rg = document.querySelectorAll('input[data-input="rate"]');
-    for (let i = 0; i < rg.length; i++) rg[i].value = cfg.rate;
-    const ch = document.querySelectorAll('[data-act="rateSet"]');
-    for (let i = 0; i < ch.length; i++) ch[i].classList.toggle('on', Number(ch[i].getAttribute('data-id')) === cfg.rate);
-    restartChunk();
-  }
-  function setPitch(v) {
-    cfg.pitch = clampRate(v);
-    saveCfg();
-    const lb = document.querySelectorAll('.pitchVal');
-    for (let i = 0; i < lb.length; i++) lb[i].textContent = cfg.pitch.toFixed(2);
-    restartChunk();
-  }
-  function keepAwake(on) {
-    try {
-      if (on && navigator.wakeLock && !wakeLock) {
-        navigator.wakeLock.request('screen').then(function (l) {
-          wakeLock = l;
-          l.addEventListener('release', function () { wakeLock = null; });
-        }).catch(function () { /* ไม่รองรับ */ });
-      } else if (!on && wakeLock && !player.playing && !state.qRunning && !state.genBusy) {
-        wakeLock.release();
-        wakeLock = null;
-      }
-    } catch (e) { /* ไม่รองรับ */ }
-  }
-  function nowText(same) {
-    if (same && player.queue.length) {
-      const it = player.queue[player.idx] || {};
-      return (player.playing ? '🔊 กำลังฟัง ' : '⏸ หยุดที่ ') + 'ข้อ ' + (player.idx + 1) + '/' + player.queue.length +
-        '<div class="small muted">' + esc(it.title || '') + '</div>';
-    }
-    return 'กด ▶ เพื่อเริ่มฟัง หรือแตะรายการที่ต้องการ';
-  }
-  function updatePlayerUI() {
-    renderMini();
-    if (state.view !== 'listen') return;
-    const same = player.key === selKey();
-    const now = byId('pNow');
-    if (now) now.innerHTML = nowText(same);
-    const pb = byId('pPlay');
-    if (pb) pb.textContent = (same && player.playing) ? '⏸' : '▶';
-    const nodes = document.querySelectorAll('[data-qi]');
-    for (let i = 0; i < nodes.length; i++) {
-      const on = same && player.queue.length > 0 && Number(nodes[i].getAttribute('data-qi')) === player.idx;
-      nodes[i].classList.toggle('on', on);
-      if (on && player.playing) nodes[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }
-
-  function speedPanel(withPitch) {
-    let h = '<div class="spd"><div class="row"><b class="grow">⚡ ความเร็วเสียง</b><b class="rateVal">' + cfg.rate.toFixed(2) + 'x</b></div>' +
-      '<div class="row"><button class="icon-btn sm" data-act="rateStep" data-id="-0.05" aria-label="ช้าลง">−</button>' +
-      '<input type="range" min="0.5" max="2" step="0.05" value="' + cfg.rate + '" data-input="rate" aria-label="ความเร็ว">' +
-      '<button class="icon-btn sm" data-act="rateStep" data-id="0.05" aria-label="เร็วขึ้น">+</button></div>' +
-      '<div class="chips">' + [0.8, 0.9, 1, 1.1, 1.25, 1.5].map(function (r) {
-        return chipBtn('rateSet', r, r.toFixed(2) + 'x', cfg.rate === r);
-      }).join('') + '</div>';
-    if (withPitch) {
-      h += '<div class="row mt"><b class="grow">🎵 ระดับเสียง (สูง-ต่ำ)</b><b class="pitchVal">' + cfg.pitch.toFixed(2) + '</b></div>' +
-        '<div class="row"><span class="small">ต่ำ</span><input type="range" min="0.5" max="2" step="0.05" value="' + cfg.pitch + '" data-input="pitch" aria-label="ระดับเสียง"><span class="small">สูง</span></div>' +
-        '<button class="btn sm ghost" data-act="pitchReset">คืนค่าระดับเสียงปกติ (1.00)</button>';
-    }
-    return h + '</div>';
-  }
-
-  function voicePicker() {
-    const vs = cfg.allVoices ? allVoicesList() : thaiVoices();
-    const ios = isIOS();
-    let h = '<label class="field"><span>เสียงที่ใช้อ่าน</span><select data-change="voice">' +
-      '<option value="">' + (ios ? '📱 ตามการตั้งค่าของ iPad (เสียงไทยเริ่มต้นของเครื่อง)' : '🖥️ เลือกเสียงไทยที่ดีที่สุดให้อัตโนมัติ') + '</option>' +
-      vs.map(function (v) {
-        return '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === cfg.voice || v.name === cfg.voice ? ' selected' : '') + '>' + esc(voiceLabel(v)) + '</option>';
-      }).join('') + '</select></label>';
-    if (allVoicesList().length && !thaiVoices().length) h += voiceHelpHtml();
-    return h + voiceDiagHtml();
-  }
-
-  /* =========== ระบบข้อสอบ =========== */
-  function saveSession() { if (state.ses) saveJSON(K_SES, state.ses); }
-  function timeLeft(s) { return Math.max(0, Math.round((s.endAt - Date.now()) / 1000)); }
-  function answeredCount(s) { return s.qs.filter(function (q) { return s.answers[q.id]; }).length; }
-  function smartPick(pool, st) {
-    const arr = shuffle(pool);
-    const pri = {};
-    arr.forEach(function (q) {
-      const s = st[q.id] || { n: 0, w: 0, last: '' };
-      let p = 0;
-      if (s.last === 'ผิด') p += 3;
-      if (!s.n) p += 2;
-      if (s.n) p += s.w / s.n;
-      pri[q.id] = p;
-    });
-    return arr.sort(function (a, b) { return pri[b.id] - pri[a.id]; });
-  }
-  function startSession(o) {
-    const st = qStats();
-    let pool = o.qs ? o.qs.slice() : questionsIn(o.tids || []);
-    if (o.mode === 'review' && !o.qs) pool = pool.filter(function (q) { return (st[q.id] || {}).last === 'ผิด'; });
-    if (!pool.length) { toast(o.mode === 'review' ? 'ไม่มีข้อที่ต้องทวนแล้ว เยี่ยมมาก 👍' : 'ไม่มีข้อสอบตามเงื่อนไขที่เลือก'); return; }
-    let qs = (o.mode === 'practice' && o.smart && !o.qs) ? smartPick(pool, st) : shuffle(pool);
-    qs = qs.slice(0, Math.max(1, Math.min(Number(o.count) || qs.length, qs.length)));
-    const now = Date.now();
-    const min = Math.max(1, Number(o.minutes) || 30);
-    state.ses = { id: newId(), mode: o.mode, qs: qs.map(snapQ), cur: 0, answers: {}, marks: {},
-      startAt: now, limitMin: o.mode === 'mock' ? min : 0, endAt: o.mode === 'mock' ? now + min * 60000 : 0 };
-    state.gridOpen = o.mode === 'mock';
-    saveSession();
-    startTimer();
-    goTo('exam');
-  }
-  function endSession() {
-    clearInterval(examTimer);
-    clearTimeout(advTimer);
-    state.ses = null;
-    localStorage.removeItem(K_SES);
-  }
-  function guardSession() {
-    if (!state.ses) return true;
-    if (!window.confirm('มีข้อสอบที่ทำค้างอยู่ ต้องการทิ้งชุดเดิมแล้วเริ่มชุดใหม่?')) return false;
-    endSession();
-    return true;
-  }
-  function startTimer() {
-    clearInterval(examTimer);
-    if (!state.ses || state.ses.mode !== 'mock') return;
-    examTimer = setInterval(tick, 1000);
-    tick();
-  }
-  function tick() {
-    const s = state.ses;
-    if (!s || s.mode !== 'mock') { clearInterval(examTimer); return; }
-    const left = timeLeft(s);
-    const el = byId('exTimer');
-    if (el) { el.textContent = fmtClock(left); el.classList.toggle('warn', left <= 300); }
-    if (left <= 0) { clearInterval(examTimer); finishSession(true); }
-  }
-  function finishSession(auto) {
-    const s = state.ses;
-    if (!s) return;
-    clearInterval(examTimer);
-    clearTimeout(advTimer);
-    const isMock = s.mode === 'mock';
-    const items = s.qs.filter(function (q) { return isMock || s.answers[q.id]; });
-    if (!items.length) { endSession(); toast('ยังไม่ได้ตอบข้อใด จึงไม่บันทึกผล'); goTo('exam'); return; }
-    const answers = items.map(function (q) {
-      const chosen = s.answers[q.id] || '';
-      return { qid: q.id, chosen: chosen, correct: chosen === String(q.answer) };
-    });
-    const correct = answers.filter(function (x) { return x.correct; }).length;
-    const endTime = isMock ? Math.min(Date.now(), s.endAt) : Date.now();
-    const tids = [];
-    items.forEach(function (q) { if (tids.indexOf(q.topic_id) === -1) tids.push(q.topic_id); });
-    const attempt = { id: s.id, date: new Date().toISOString(), mode: MODE_LABEL[s.mode], topic_ids: tids,
-      total: items.length, correct: correct, score: round1(correct * 100 / items.length),
-      time_used: Math.round((endTime - s.startAt) / 1000), time_limit: isMock ? s.limitMin : '',
-      answers: answers, synced: false };
-    const cur = localAttempts();
-    cur.push(attempt);
-    saveLocal(cur);
-    endSession();
-    state.res = { attempt: attempt, qs: items, filter: 'all' };
-    goTo('result');
-    if (auto) toast('⏰ หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ');
-    syncAll().catch(function () { /* ส่งรอบหน้า */ });
-  }
-
-  /* =========== AI: เอกสาร =========== */
-  function docPoints(d) { return Number(d.sum_points) || cfg.sumPoints; }
-  function docDetail(d) { return DETAILS.indexOf(d.sum_detail) > -1 ? d.sum_detail : cfg.sumDetail; }
-  function queueDoc(id, reextract) {
-    if (state.busy[id]) return;
-    if (!navigator.onLine) { toast('ต้องต่ออินเทอร์เน็ต'); return; }
-    if (!aiInfo().hasKey) { toast('ยังไม่ได้ตั้งคีย์ Gemini'); return; }
-    state.queue.push({ id: id, reextract: !!reextract });
-    state.busy[id] = '⏳ รอคิว...';
-    refreshDocsUI();
-    runQueue();
-  }
-  function setBusy(id, m) {
-    state.busy[id] = m;
-    const el = byId('busy-' + id);
-    if (el) el.textContent = m;
-  }
-  function runQueue() {
-    if (state.qRunning || !state.queue.length) return;
-    state.qRunning = true;
-    keepAwake(true);
-    const job = state.queue.shift();
-    const d = docById(job.id);
-    if (!d) { delete state.busy[job.id]; state.qRunning = false; runQueue(); return; }
-    const t0 = Date.now();
-    const pts = docPoints(d);
-    const det = docDetail(d);
-    const label = (job.reextract || !d.text_file_id) ? 'อ่านไฟล์และสรุป' : 'AI กำลังสรุป ' + pts + ' ข้อ (' + det + ')';
-    setBusy(job.id, '⏳ ' + label + '... 0 วิ');
-    const tm = setInterval(function () { setBusy(job.id, '⏳ ' + label + '... ' + secs(t0) + ' วิ'); }, 1000);
-    api('processDoc', { id: job.id, points: pts, detail: det, reextract: job.reextract }, 340000).then(function (r) {
-      Object.assign(d, r.doc);
-      data.summaries = list('summaries').filter(function (s) { return s.doc_id !== d.id; }).concat(r.summaries || []);
-      saveData();
-      toast('✅ ' + shortText(d.title, 30) + ': สรุป ' + (r.summaries || []).length + ' ข้อ (' + secs(t0) + ' วิ)');
-    }).catch(function (err) {
-      d.note = err.message;
-      if (AI_STOP.indexOf(err.code) > -1) {
-        state.queue.forEach(function (j) { delete state.busy[j.id]; });
-        state.queue = [];
-      } else d.status = 'ผิดพลาด';
-      saveData();
-      toast('⚠️ ' + err.message);
-    }).then(function () {
-      clearInterval(tm);
-      delete state.busy[job.id];
-      state.qRunning = false;
-      keepAwake(false);
-      refreshDocsUI();
-      runQueue();
-    });
-  }
-  function refreshDocsUI() {
-    if (state.view !== 'docs' && state.view !== 'topic') return;
-    if (isTyping()) { const el = byId('docList'); if (el && state.view === 'docs') el.innerHTML = docListHtml(); }
-    else render();
-  }
-
-  /* =========== AI: แชต =========== */
-  function chatState() {
-    const c = loadJSON(K_CHAT, null);
-    return (c && Array.isArray(c.msgs)) ? c : { cid: '', msgs: [] };
-  }
-  function saveChat(c) { c.msgs = c.msgs.slice(-60); saveJSON(K_CHAT, c); }
-  function chatTopicIds() {
-    const topics = topicsOfAnn();
-    if (cfg.chatTopic !== 'all' && topics.some(function (t) { return t.id === cfg.chatTopic; })) return [cfg.chatTopic];
-    return topics.map(function (t) { return t.id; });
-  }
-  function scrollEnd() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 40); }
-  function mdLite(s) {
-    return String(s || '').split(NL).map(function (line) {
-      let t = line.trim();
-      if (!t) return '<div class="sp"></div>';
-      let bullet = false;
-      if (t.charAt(0) === '#') {
-        while (t.charAt(0) === '#') t = t.slice(1);
-        t = '**' + t.trim() + '**';
-      }
-      if (t.indexOf('- ') === 0 || t.indexOf('* ') === 0 || t.indexOf('• ') === 0) { bullet = true; t = t.slice(2); }
-      const html = esc(t).split('**').map(function (p, i) { return i % 2 ? '<b>' + p + '</b>' : p; }).join('');
-      return bullet ? '<div class="li">• ' + html + '</div>' : '<div>' + html + '</div>';
-    }).join('');
-  }
-  function plainText(s) {
-    return String(s || '').split('**').join('').split(NL).map(function (l) {
-      let t = l.trim();
-      while (t.charAt(0) === '#') t = t.slice(1);
-      t = t.trim();
-      if (t.indexOf('- ') === 0 || t.indexOf('* ') === 0 || t.indexOf('• ') === 0) t = t.slice(2);
-      return t;
-    }).filter(function (t) { return t; }).join(NL);
-  }
-  function sendChat(text) {
-    const box = byId('chatIn');
-    const q = String(text || (box ? box.value : '') || '').trim();
-    if (!q || state.chatBusy) return;
-    if (!navigator.onLine) { toast('ต้องต่ออินเทอร์เน็ตเพื่อถาม AI'); return; }
-    const voice = state.voiceAsked;
-    state.voiceAsked = false;
-    const c = chatState();
-    if (!c.cid) c.cid = newId();
-    const hist = c.msgs.filter(function (m) { return !m.err; }).slice(-6)
-      .map(function (m) { return { role: m.role, text: String(m.text).slice(0, 1200) }; });
-    c.msgs.push({ role: 'user', text: q, t: Date.now() });
-    saveChat(c);
-    state.chatDraft = '';
-    state.chatBusy = true;
-    state.chatStart = Date.now();
-    pauseSpeech();
-    render();
-    scrollEnd();
-    const tm = setInterval(function () { const el = byId('thinkT'); if (el) el.textContent = secs(state.chatStart) + ' วิ'; }, 500);
-    api('chat', { question: q, topic_ids: chatTopicIds(), history: hist, allowGeneral: !!cfg.aiGeneral,
-      length: cfg.ansLen, cid: c.cid }, 120000).then(function (d) {
-      const c2 = chatState();
-      c2.msgs.push({ role: 'model', text: d.answer, sources: d.sources || [], t: Date.now(),
-        ms: Date.now() - state.chatStart, model: d.model || '', reused: !!d.reused });
-      saveChat(c2);
-      if (cfg.autoSpeak === 'always' || (cfg.autoSpeak === 'voice' && voice)) speakText('chat' + Date.now(), 'คำตอบ AI', plainText(d.answer));
-    }).catch(function (err) {
-      const c2 = chatState();
-      c2.msgs.push({ role: 'model', text: '⚠️ ' + err.message, err: true, t: Date.now() });
-      saveChat(c2);
-    }).then(function () {
-      clearInterval(tm);
-      state.chatBusy = false;
-      if (state.view === 'chat') { render(); scrollEnd(); }
-    });
-  }
-  function updateMicBtn() { const b = byId('micBtn'); if (b) b.classList.toggle('on', state.listening); }
-  function toggleMic() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      toast('เครื่องนี้ใช้ไมค์ในแอปไม่ได้ ให้แตะช่องพิมพ์ แล้วกด 🎤 บนแป้นพิมพ์แทน');
-      const b0 = byId('chatIn');
-      if (b0) b0.focus();
-      return;
-    }
-    if (state.listening && recog) { recog.stop(); return; }
-    if (state.chatBusy) return;
-    pauseSpeech();
-    const box = byId('chatIn');
-    const base = box && box.value.trim() ? box.value.trim() + ' ' : '';
-    let finalText = '';
-    recog = new SR();
-    recog.lang = 'th-TH';
-    recog.interimResults = true;
-    recog.continuous = false;
-    recog.onresult = function (ev) {
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript; else interim += ev.results[i][0].transcript;
-      }
-      const b = byId('chatIn');
-      if (b) b.value = base + finalText + interim;
-      state.chatDraft = base + finalText + interim;
-    };
-    recog.onerror = function (ev) {
-      state.listening = false;
-      updateMicBtn();
-      const e = ev && ev.error;
-      if (e === 'not-allowed' || e === 'service-not-allowed') toast('ไม่ได้รับอนุญาตใช้ไมค์ ให้กด 🎤 บนแป้นพิมพ์แทน');
-      else if (e === 'no-speech') toast('ไม่ได้ยินเสียง ลองพูดใหม่อีกครั้ง');
-      else if (e && e !== 'aborted') toast('ไมค์มีปัญหา (' + e + ') ให้กด 🎤 บนแป้นพิมพ์แทน');
-    };
-    recog.onend = function () {
-      state.listening = false;
-      updateMicBtn();
-      const b = byId('chatIn');
-      const t = b ? b.value.trim() : '';
-      if (finalText.trim() && t && cfg.autoSend) { state.voiceAsked = true; sendChat(t); }
-    };
-    try {
-      recog.start();
-      state.listening = true;
-      updateMicBtn();
-      toast('🎤 พูดได้เลย');
-    } catch (e) {
-      state.listening = false;
-      toast('เปิดไมค์ไม่ได้ ให้กด 🎤 บนแป้นพิมพ์แทน');
-    }
-  }
-
-  /* =========== AI: ออกข้อสอบ =========== */
-  function genTopicId() {
-    const topics = topicsOfAnn();
-    if (topics.some(function (t) { return t.id === cfg.genTopic; })) return cfg.genTopic;
-    return topics[0] ? topics[0].id : '';
-  }
-  function genQuiz() {
-    const tid = genTopicId();
-    if (!tid || state.genBusy) return;
-    if (!navigator.onLine) { toast('ต้องต่ออินเทอร์เน็ต'); return; }
-    state.genBusy = true;
-    state.genStart = Date.now();
-    state.genResult = null;
-    state.genMsg = '';
-    keepAwake(true);
-    render();
-    const tm = setInterval(function () { const el = byId('genT'); if (el) el.textContent = secs(state.genStart) + ' วิ'; }, 500);
-    api('genQuestions', { topic_id: tid, count: cfg.genCount, difficulty: cfg.genDiff }, 330000).then(function (d) {
-      const qs = d.questions || [];
-      data.questions = list('questions').concat(qs);
-      saveData();
-      state.genResult = qs;
-      state.genMsg = '✅ ได้ข้อสอบ ' + qs.length + ' ข้อ บันทึกลงคลังแล้ว (' + secs(state.genStart) + ' วินาที)';
-    }).catch(function (err) {
-      state.genMsg = '⚠️ ' + err.message;
-    }).then(function () {
-      clearInterval(tm);
-      state.genBusy = false;
-      keepAwake(false);
-      if (state.view === 'chat') render(); else toast(state.genMsg);
-    });
-  }
-
-  /* =========== ส่วนแสดงผลหลัก =========== */
-  const TABS = [['home', '🏠', 'หน้าหลัก'], ['learn', '📚', 'คลังความรู้'], ['listen', '🎧', 'ฟัง'], ['exam', '📝', 'ข้อสอบ'], ['chat', '💬', 'ถาม AI']];
-
-  function renderHeader() {
-    let right = state.online ? '' : '<span class="pill">ออฟไลน์</span>';
-    if (isReady()) {
-      right += '<button class="icon-btn' + (state.syncing ? ' spin' : '') + '" data-act="sync" aria-label="อัปเดตข้อมูล"><span>⟳</span></button>' +
-        '<button class="icon-btn" data-act="go" data-id="settings" aria-label="ตั้งค่า">⚙️</button>';
-    }
-    byId('topbar').innerHTML = '<div class="brand"><span>⛑️</span><span class="title">' + esc(appName()) + '</span></div><div class="top-actions">' + right + '</div>';
-  }
-  function renderTabs() {
-    const n = byId('tabbar');
-    const ready = isReady();
-    document.body.classList.toggle('has-tabs', ready);
-    if (!ready) { n.hidden = true; n.innerHTML = ''; return; }
-    n.hidden = false;
-    const map = { topic: 'learn', docs: 'learn', result: 'exam' };
-    const active = map[state.view] || state.view;
-    n.innerHTML = TABS.map(function (t) {
-      return '<button class="tab' + (active === t[0] ? ' on' : '') + '" data-act="go" data-id="' + t[0] + '"><span class="ti">' + t[1] + '</span><span class="tl">' + t[2] + '</span></button>';
-    }).join('');
-  }
-  function renderMini() {
-    const m = byId('mini');
-    const show = player.queue.length > 0 && state.view !== 'listen' && isReady();
-    document.body.classList.toggle('has-mini', show);
-    if (!show) { m.hidden = true; m.innerHTML = ''; return; }
-    m.hidden = false;
-    const it = player.queue[player.idx] || {};
-    m.innerHTML = '<button class="mtext" data-act="go" data-id="listen"><b>' + esc(it.title || 'กำลังฟัง') + '</b><span>' +
-      (player.idx + 1) + '/' + player.queue.length + ' · ' + cfg.rate.toFixed(2) + 'x · ' + esc(shortText(it.text, 50)) + '</span></button>' +
-      '<button class="icon-btn" data-act="pToggle" aria-label="เล่น/หยุด">' + (player.playing ? '⏸' : '▶') + '</button>' +
-      '<button class="icon-btn" data-act="pNext" aria-label="ถัดไป">⏭</button>' +
-      '<button class="icon-btn" data-act="pStop" aria-label="ปิด">✕</button>';
-  }
-  function render() {
-    applyTheme();
-    renderHeader();
-    renderTabs();
-    let html;
-    if (!cfg.apiUrl || !cfg.pin) html = viewSetup();
-    else if (!data) html = viewNoData();
-    else html = (VIEWS[state.view] || viewHome)();
-    byId('main').innerHTML = html;
-    renderMini();
-  }
-
-  /* ---------- หน้าเชื่อมต่อ ---------- */
-  function connFields() {
-    return '<label class="field"><span>ลิงก์ Web App (ลงท้ายด้วย /exec)</span>' +
-      '<input id="fUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(cfg.apiUrl) + '"></label>' +
-      '<label class="field"><span>PIN</span><input id="fPin" type="password" inputmode="numeric" autocomplete="off" value="' + esc(cfg.pin) + '"></label>' +
-      '<div id="fMsg" class="msg"></div>';
-  }
-  function viewSetup() {
-    return '<section class="card narrow"><h2>👋 เริ่มต้นใช้งาน</h2><p class="muted">ใส่ลิงก์ Web App และ PIN ทำครั้งเดียว เครื่องจะจำไว้</p>' +
-      connFields() + '<button class="btn primary block" data-act="connect">เชื่อมต่อ</button></section>';
-  }
-  function viewNoData() {
-    return '<section class="card narrow"><h2>ยังไม่มีข้อมูลในเครื่อง</h2><p class="muted">ต้องต่ออินเทอร์เน็ตเพื่อโหลดข้อมูลครั้งแรก</p>' +
-      '<div class="row wrap"><button class="btn primary" data-act="sync">⟳ โหลดข้อมูล</button><button class="btn" data-act="resetAll">แก้ลิงก์ / PIN</button></div></section>';
-  }
-
-  /* ---------- หน้าหลัก ---------- */
-  function installBanner() {
-    if (isStandalone() || localStorage.getItem(K_HIDE)) return '';
-    if (state.installEvt) {
-      return '<div class="banner"><div>📲 ติดตั้งแอปลงเครื่อง เปิดได้เร็วและใช้ออฟไลน์ได้</div><div class="row">' +
-        '<button class="btn primary sm" data-act="install">ติดตั้ง</button><button class="btn ghost sm" data-act="hideInstall">ไม่ใช่ตอนนี้</button></div></div>';
-    }
-    if (isIOS()) {
-      return '<div class="banner"><div>📲 <b>ติดตั้งลงหน้าจอโฮม:</b> ใน Safari กดปุ่มแชร์ แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b></div>' +
-        '<button class="btn ghost sm" data-act="hideInstall">ปิด</button></div>';
-    }
-    return '';
-  }
-  function topicCard(t) {
-    return '<button class="tcard" data-act="openTopic" data-id="' + esc(t.id) + '"><div class="tname">' + esc(t.name) + '</div>' +
-      (t.description ? '<div class="tdesc">' + esc(t.description) + '</div>' : '') +
-      '<div class="tmeta"><span>📄 ' + docsOf(t.id).length + '</span><span>🎧 ' + sumsOf(t.id).length + '</span><span>📝 ' + qsOf(t.id).length + '</span></div></button>';
-  }
-  function viewHome() {
-    const ann = currentAnn();
-    const topics = topicsOfAnn();
-    const tids = topics.map(function (t) { return t.id; });
-    let ns = 0, nq = 0;
-    topics.forEach(function (t) { ns += sumsOf(t.id).length; nq += qsOf(t.id).length; });
-    const allD = libDocs();
-    const procD = allD.filter(function (d) { return d.status === 'ประมวลผลแล้ว'; }).length;
-
-    let h = installBanner() + '<section class="card"><div class="small muted">ประกาศที่กำลังติว</div>';
-    if (anns().length > 1) {
-      h += '<select class="big-select" data-change="ann">' + anns().map(function (a) {
-        return '<option value="' + esc(a.id) + '"' + (ann && a.id === ann.id ? ' selected' : '') + '>' + esc(a.name) + (a.year ? ' (' + esc(a.year) + ')' : '') + '</option>';
-      }).join('') + '</select>';
-    } else h += '<h2>' + esc(ann ? ann.name : 'ยังไม่มีประกาศ') + '</h2>';
-    h += '<div class="stats">' + stat(topics.length, 'หัวข้อ') + stat(allD.length, 'เอกสาร') + stat(ns, 'สรุป') + stat(nq, 'ข้อสอบ') + '</div>' +
-      '<div class="small muted mt">ข้อมูลล่าสุด: ' + fmtDate(data.savedAt) + '</div></section>';
-
-    h += '<section class="card home-docs"><h2>📂 เอกสารประกอบการเตรียมสอบ</h2>' +
-      '<div class="muted small">ทั้งหมด ' + allD.length + ' ฉบับ · ประมวลผลแล้ว ' + procD + ' ฉบับ · สรุปไว้ฟัง ' + ns + ' ข้อ</div>' +
-      '<div class="row wrap mt"><button class="btn primary" data-act="goDocs" data-id="all">📖 เปิดดูเอกสารทั้งหมด</button>' +
-      (allD.length - procD ? '<button class="btn" data-act="goDocsPend">🤖 ประมวลผลที่ค้าง (' + (allD.length - procD) + ')</button>' : '') + '</div></section>';
-
-    const wc = wrongCount(tids);
-    const hist = allHistory();
-    const last = hist[hist.length - 1];
-    h += '<section class="card"><h2>📝 ข้อสอบ</h2>';
-    if (state.ses) {
-      h += '<div class="banner"><div>มีข้อสอบ <b>' + MODE_LABEL[state.ses.mode] + '</b> ทำค้างอยู่ (ตอบแล้ว ' + answeredCount(state.ses) + '/' + state.ses.qs.length + ')</div>' +
-        '<button class="btn primary sm" data-act="go" data-id="exam">ทำต่อ ›</button></div>';
-    }
-    if (last) h += '<div class="small muted">ครั้งล่าสุด: ' + esc(last.mode) + ' ได้ <b class="' + (Number(last.score) >= passPct() ? 'pass' : 'fail') + '">' + round1(last.score) + '%</b></div>';
-    h += '<div class="row wrap mt"><button class="btn primary" data-act="quickExam" data-id="mock"' + (nq ? '' : ' disabled') + '>⏱ จำลองสอบ</button>' +
-      '<button class="btn" data-act="quickExam" data-id="practice"' + (nq ? '' : ' disabled') + '>✏️ ฝึกทำ</button>' +
-      '<button class="btn" data-act="quickExam" data-id="review"' + (wc ? '' : ' disabled') + '>🔁 ทวนข้อผิด (' + wc + ')</button></div></section>';
-
-    h += '<section class="card"><h2>🎧 ฟังเลย</h2><div class="row wrap">' +
-      (player.queue.length ? '<button class="btn primary" data-act="go" data-id="listen">▶ ฟังต่อ (' + (player.idx + 1) + '/' + player.queue.length + ')</button>' : '') +
-      '<button class="btn" data-act="quickListen" data-id="summary"' + (ns ? '' : ' disabled') + '>ฟังสรุปทุกหัวข้อ</button>' +
-      '<button class="btn" data-act="quickListen" data-id="qa"' + (nq ? '' : ' disabled') + '>ฟังถาม-ตอบ</button></div></section>';
-
-    h += '<section class="card"><h2>🤖 ผู้ช่วย AI</h2><div class="row wrap">' +
-      '<button class="btn" data-act="aiGo" data-id="chat">💬 ถาม AI</button><button class="btn" data-act="aiGo" data-id="gen">🧠 AI ออกข้อสอบ</button></div></section>';
-
-    h += '<h3 class="sec">หัวข้อที่ต้องอ่าน</h3>' + (topics.length ? '<div class="grid">' + topics.map(topicCard).join('') + '</div>' : '<div class="empty">ยังไม่มีหัวข้อ เพิ่มได้ที่ชีต "หัวข้อ"</div>');
-    return h;
-  }
-
-  /* ---------- คลังความรู้ / หัวข้อ ---------- */
-  function viewLearn() {
-    const ann = currentAnn();
-    const topics = topicsOfAnn();
-    return '<section class="card"><h2>📚 คลังความรู้</h2><div class="muted">' + esc(ann ? ann.name : '') + '</div>' +
-      '<div class="row wrap mt"><button class="btn" data-act="goDocs" data-id="all">📂 เอกสารประกอบการเตรียมสอบ</button></div></section>' +
-      (topics.length ? '<div class="grid">' + topics.map(topicCard).join('') + '</div>' : '<div class="empty">ยังไม่มีหัวข้อในประกาศนี้</div>');
-  }
-  function docIcon(t) {
-    const m = { 'PDF': '📕', 'รูปภาพ': '🖼️', 'ลิงก์': '🔗', 'ข้อความ': '📝' };
-    return m[t] || '📄';
-  }
-  function statusBadge(s) {
-    if (s === 'ประมวลผลแล้ว') return '<span class="badge ok">ประมวลผลแล้ว</span>';
-    if (s === 'ผิดพลาด') return '<span class="badge bad">ผิดพลาด</span>';
-    return '<span class="badge wait">' + esc(s || 'รอประมวลผล') + '</span>';
-  }
-  function docCard(d) {
-    const sums = docSums(d.id);
-    const busy = state.busy[d.id];
-    const open = state.openDoc === d.id;
-    const done = d.status === 'ประมวลผลแล้ว';
-    const pts = docPoints(d);
-    const det = docDetail(d);
-    const opts = POINT_OPTS.indexOf(pts) > -1 ? POINT_OPTS : POINT_OPTS.concat([pts]).sort(function (a, b) { return a - b; });
-    let h = '<section class="card"><div class="doc-head"><span class="dicon">' + docIcon(d.type) + '</span><div class="grow">' +
-      '<div class="dtitle">' + esc(d.title || '(ไม่มีชื่อ)') + '</div><div class="small muted">' + statusBadge(d.status) +
-      (d.char_count ? ' · ' + Math.round(Number(d.char_count) / 1000) + 'k ตัวอักษร' : '') + (sums.length ? ' · สรุป ' + sums.length + ' ข้อ' : '') + '</div></div>' +
-      (d.open_url ? '<button class="btn sm" data-act="openDoc" data-id="' + esc(d.id) + '">เปิดไฟล์ ↗</button>' : '') + '</div>';
-    if (d.note) h += '<div class="small muted mt">' + br(d.note) + '</div>';
-    if (sums.length) {
-      h += '<div class="row wrap mt"><button class="btn sm primary" data-act="listenDoc" data-id="' + esc(d.id) + '">🎧 ฟังสรุป</button>' +
-        '<button class="btn sm" data-act="toggleDoc" data-id="' + esc(d.id) + '">' + (open ? '▾ ซ่อนสรุป' : '▸ อ่านสรุป') + '</button></div>';
-    }
-    h += '<div class="row wrap mt small"><span>จำนวนสรุป</span><select class="mini-sel" data-change="docPoints" data-id="' + esc(d.id) + '">' +
-      opts.map(function (n) { return '<option value="' + n + '"' + (n === pts ? ' selected' : '') + '>' + n + ' ข้อ</option>'; }).join('') + '</select>' +
-      '<span>ระดับ</span><select class="mini-sel" data-change="docDetail" data-id="' + esc(d.id) + '">' +
-      DETAILS.map(function (x) { return '<option' + (x === det ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
-      '<button class="btn sm' + (done ? '' : ' primary') + '" data-act="runDoc" data-id="' + esc(d.id) + '"' + (busy ? ' disabled' : '') + '>' + (done ? '🔄 สรุปใหม่' : '🤖 ประมวลผล') + '</button>' +
-      (done ? '<button class="btn sm ghost" data-act="reExtract" data-id="' + esc(d.id) + '"' + (busy ? ' disabled' : '') + '>อ่านไฟล์ใหม่</button>' : '') + '</div>';
-    if (busy) h += '<div class="banner mt" id="busy-' + esc(d.id) + '">' + esc(busy) + '</div>';
-    if (open && sums.length) {
-      h += '<ul class="slist">' + sums.map(function (s, i) {
-        return '<li><span class="num">' + (i + 1) + '</span><div class="grow">' + br(s.text) + '</div>' +
-          '<button class="icon-btn sm" data-act="speakOne" data-id="' + esc(s.id) + '" aria-label="ฟัง">🔊</button></li>';
-      }).join('') + '</ul>';
-    }
-    return h + '</section>';
-  }
-  function viewTopic() {
-    const t = topicById(state.topicId);
-    if (!t) { state.view = 'learn'; return viewLearn(); }
-    const docs = docsOf(t.id), sums = sumsOf(t.id), qs = qsOf(t.id), wc = wrongCount([t.id]);
-    let h = '<button class="back" data-act="go" data-id="learn">‹ กลับ</button><section class="card"><h2>' + esc(t.name) + '</h2>' +
-      (t.description ? '<p class="muted">' + br(t.description) + '</p>' : '') + '<div class="row wrap">' +
-      '<button class="btn primary" data-act="listenTopic" data-id="' + esc(t.id) + '"' + (sums.length ? '' : ' disabled') + '>🎧 ฟังสรุป (' + sums.length + ')</button>' +
-      '<button class="btn" data-act="listenQA" data-id="' + esc(t.id) + '"' + (qs.length ? '' : ' disabled') + '>❓ ฟังถาม-ตอบ</button>' +
-      '<button class="btn" data-act="practiceTopic" data-id="' + esc(t.id) + '"' + (qs.length ? '' : ' disabled') + '>✏️ ฝึกทำ (' + qs.length + ')</button>' +
-      (wc ? '<button class="btn" data-act="reviewTopic" data-id="' + esc(t.id) + '">🔁 ทวนข้อผิด (' + wc + ')</button>' : '') +
-      '<button class="btn" data-act="chatTopicGo" data-id="' + esc(t.id) + '">💬 ถาม AI เรื่องนี้</button>' +
-      '<button class="btn" data-act="genTopicGo" data-id="' + esc(t.id) + '">🧠 AI ออกข้อสอบ</button></div></section>';
-    h += '<h3 class="sec">เอกสาร (' + docs.length + ')</h3>';
-    h += docs.length ? docs.map(docCard).join('') : '<div class="empty">ยังไม่มีเอกสาร วางไฟล์ในโฟลเดอร์ Drive ของหัวข้อนี้ แล้วไปที่ 📂 เอกสารประกอบ > 🔍 หาไฟล์ใหม่</div>';
-    return h;
-  }
-
-  /* ---------- เอกสารประกอบการเตรียมสอบ ---------- */
-  function docMatch(d, q) {
-    if (String(d.title || '').toLowerCase().indexOf(q) > -1) return true;
-    return docSums(d.id).some(function (s) { return String(s.text).toLowerCase().indexOf(q) > -1; });
-  }
-  function docListHtml() {
-    const q = state.docQ.trim().toLowerCase();
-    const groups = topicsOfAnn().map(function (t) { return { id: t.id, name: t.name }; }).concat([{ id: '', name: 'ยังไม่ระบุหัวข้อ' }]);
-    const all = libDocs();
-    let h = '';
-    groups.forEach(function (g) {
-      if (state.docTopic !== 'all' && state.docTopic !== g.id) return;
-      const ds = all.filter(function (d) { return (d.topic_id || '') === g.id && (!q || docMatch(d, q)); });
-      if (ds.length) h += '<h3 class="sec">' + esc(g.name) + ' (' + ds.length + ')</h3>' + ds.map(docCard).join('');
-    });
-    return h || '<div class="empty">' + (q ? 'ไม่พบเอกสารที่ตรงกับ "' + esc(state.docQ) + '"' : 'ยังไม่มีเอกสาร วางไฟล์ในโฟลเดอร์ Drive ของหัวข้อ แล้วกด 🔍 หาไฟล์ใหม่') + '</div>';
-  }
-  function viewDocs() {
-    const topics = topicsOfAnn();
-    const all = libDocs();
-    const pend = all.filter(function (d) { return d.status !== 'ประมวลผลแล้ว'; });
-    const ai = aiInfo();
-    let h = '<button class="back" data-act="go" data-id="home">‹ หน้าหลัก</button>' +
-      '<section class="card"><h2>📂 เอกสารประกอบการเตรียมสอบ</h2><div class="muted small">ทั้งหมด ' + all.length + ' ฉบับ · ประมวลผลแล้ว ' + (all.length - pend.length) + ' ฉบับ</div>' +
-      '<input class="search" type="search" placeholder="🔎 ค้นหาชื่อเอกสาร หรือคำในสรุป" data-input="docQ" value="' + esc(state.docQ) + '">' +
-      '<div class="chips mt">' + chipBtn('docTopic', 'all', 'ทุกหัวข้อ', state.docTopic === 'all') +
-      topics.map(function (t) { return chipBtn('docTopic', t.id, esc(t.name), state.docTopic === t.id); }).join('') + '</div></section>';
-    h += '<section class="card"><h2>⚙️ จัดการเอกสาร</h2><div class="row wrap">' +
-      '<button class="btn" data-act="scanFolder">🔍 หาไฟล์ใหม่ใน Drive</button>' +
-      (ai.folderUrl ? '<button class="btn" data-act="openFolder">📁 เปิดโฟลเดอร์</button>' : '') +
-      (pend.length ? '<button class="btn primary" data-act="procAll">🤖 ประมวลผลที่ค้าง (' + pend.length + ')</button>' : '') + '</div>' +
-      '<div class="row wrap mt small"><span>ค่าเริ่มต้น: สรุป</span><select class="mini-sel" data-change="sumPoints">' +
-      POINT_OPTS.map(function (n) { return '<option value="' + n + '"' + (n === cfg.sumPoints ? ' selected' : '') + '>' + n + ' ข้อ</option>'; }).join('') + '</select>' +
-      '<span>ระดับ</span><select class="mini-sel" data-change="sumDetail">' +
-      DETAILS.map(function (x) { return '<option' + (x === cfg.sumDetail ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
-      '<p class="small muted">ค่าเริ่มต้นใช้กับเอกสารที่ยังไม่เคยสรุป ถ้าต้องการปรับเฉพาะฉบับ ให้เลือกจำนวนในแต่ละเอกสารแล้วกด 🔄 สรุปใหม่ (ไม่ต้องอ่านไฟล์ซ้ำ จึงเสร็จเร็ว)</p></section>';
-    return h + '<div id="docList">' + docListHtml() + '</div>';
-  }
-
-  /* ---------- ฟัง ---------- */
-  function viewListen() {
-    const topics = topicsOfAnn();
-    const tkey = state.listenTopic || 'all';
-    const items = buildQueue(state.listenMode, tkey);
-    const same = player.key === selKey();
-    let h = '<section class="card"><h2>🎧 ฟังเนื้อหา</h2><div class="seg">' +
-      segBtn('mode', 'summary', 'สรุปเนื้อหา', state.listenMode) + segBtn('mode', 'qa', 'ถาม-ตอบ', state.listenMode) + '</div>' +
-      '<label class="field"><span>หัวข้อ</span><select data-change="listenTopic"><option value="all">ทุกหัวข้อในประกาศนี้</option>' +
-      topics.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === tkey ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="player"><div id="pNow" class="pnow">' + nowText(same) + '</div><div class="pctrl">' +
-      '<button class="icon-btn lg" data-act="pPrev" aria-label="ก่อนหน้า">⏮</button>' +
-      '<button id="pPlay" class="play" data-act="pToggleSel" aria-label="เล่น/หยุด">' + (same && player.playing ? '⏸' : '▶') + '</button>' +
-      '<button class="icon-btn lg" data-act="pNext" aria-label="ถัดไป">⏭</button>' +
-      '<button class="icon-btn lg" data-act="pStop" aria-label="หยุด">⏹</button></div>' + speedPanel(false) + '<p class="small muted desk-only">⌨️ แป้นพิมพ์: Space = เล่น/หยุด · ← → = ข้อก่อนหน้า/ถัดไป</p></div>' +
-      voicePicker() + '</section>';
-    if (!items.length) {
-      return h + (state.listenMode === 'qa' ? '<div class="empty">ยังไม่มีข้อสอบในหัวข้อนี้ ให้ AI ออกข้อสอบได้ที่ 💬 ถาม AI</div>'
-        : '<div class="empty">ยังไม่มีสรุปเนื้อหา ไปที่หน้าหลัก > 📂 เอกสารประกอบการเตรียมสอบ แล้วกดประมวลผล</div>');
-    }
-    return h + '<section class="card"><div class="qlist">' + items.map(function (it, i) {
-      return '<button class="qitem' + (same && player.idx === i ? ' on' : '') + '" data-act="playAt" data-id="' + i + '" data-qi="' + i + '">' +
-        '<span class="qn">' + (i + 1) + '</span><span class="grow"><span class="qt">' + esc(it.title) + '</span><span class="qx">' + br(it.text) + '</span>' +
-        (it.answer ? '<span class="qt">เฉลย: ' + esc(it.answer) + '</span>' : '') + '</span></button>';
-    }).join('') + '</div></section>';
-  }
-
-  /* ---------- ข้อสอบ ---------- */
-  function viewExam() {
-    if (state.ses) return viewSession();
-    const tab = state.examTab === 'stats' ? 'stats' : 'start';
-    return '<div class="seg">' + segBtn('examTab', 'start', '📝 เริ่มทำข้อสอบ', tab) + segBtn('examTab', 'stats', '📊 สถิติและประวัติ', tab) + '</div>' +
-      pendingBanner() + (tab === 'stats' ? viewExamStats() : viewExamStart());
-  }
-  function pendingBanner() {
-    const n = pendingCount();
-    if (!n) return '';
-    return '<div class="banner"><div>☁️ มีผลสอบ ' + n + ' ชุดรอส่งขึ้น Google Sheet</div>' + (state.online ? '<button class="btn sm" data-act="sync">ส่งตอนนี้</button>' : '') + '</div>';
-  }
-  function modeBtn(id, title, sub) {
-    return '<button class="mode' + (cfg.exMode === id ? ' on' : '') + '" data-act="exMode" data-id="' + id + '"><b>' + title + '</b><span>' + sub + '</span></button>';
-  }
-  function viewExamStart() {
-    const topics = topicsOfAnn();
-    const s = selectedTopics();
-    const mode = cfg.exMode;
-    const wc = wrongCount(s.tids);
-    const avail = mode === 'review' ? wc : questionsIn(s.tids).length;
-    const count = examCount();
-    const mins = examMinutes();
-    const willGet = Math.min(count, avail);
-    let h = '<section class="card"><h2>1. เลือกโหมด</h2><div class="mode-grid">' +
-      modeBtn('practice', '✏️ ฝึกทำ', 'รู้ผลและเฉลยทันทีทุกข้อ') + modeBtn('mock', '⏱ จำลองสอบ', 'จับเวลา ส่งครั้งเดียว') +
-      modeBtn('review', '🔁 ทวนข้อผิด', 'ข้อที่ตอบผิดครั้งล่าสุด (' + wc + ')') + '</div></section>';
-    h += '<section class="card"><h2>2. เลือกหัวข้อ</h2><div class="chips">' + chipBtn('exTopic', 'all', 'ทุกหัวข้อ', !s.sel.length) +
-      topics.map(function (t) { return chipBtn('exTopic', t.id, esc(t.name) + ' (' + qsOf(t.id).length + ')', s.sel.indexOf(t.id) > -1); }).join('') +
-      '</div><div class="small muted mt">แตะได้หลายหัวข้อ</div></section>';
-    h += '<section class="card"><h2>3. ตั้งค่า</h2><div class="field"><span>จำนวนข้อ</span><div class="chips">' +
-      [10, 20, 30, 50, 100].map(function (n) { return chipBtn('exCountSet', n, n, count === n); }).join('') +
-      '<input class="inline-num" type="number" min="1" max="300" inputmode="numeric" data-change="exCount" value="' + count + '"></div></div>';
-    if (mode === 'mock') {
-      h += '<div class="field"><span>เวลา (นาที)</span><div class="chips">' + [15, 30, 45, 60, 90, 120].map(function (n) { return chipBtn('exMinSet', n, n, mins === n); }).join('') +
-        '<input class="inline-num" type="number" min="1" max="300" inputmode="numeric" data-change="exMin" value="' + mins + '"></div></div>';
-    }
-    if (mode === 'practice') {
-      h += '<label class="switch"><input type="checkbox" data-change="exSmart"' + (cfg.exSmart ? ' checked' : '') + '><span>เน้นข้อที่ยังไม่เคยทำ และข้อที่เคยตอบผิด</span></label>';
-    }
-    h += '<div class="banner"><div>' + (avail ? 'จะได้ข้อสอบ <b>' + willGet + '</b> ข้อ จากที่มี ' + avail + ' ข้อ' + (mode === 'mock' ? ' · เวลา <b>' + mins + '</b> นาที' : '')
-      : (mode === 'review' ? 'ไม่มีข้อที่ต้องทวน 👍' : 'ยังไม่มีข้อสอบในหัวข้อที่เลือก ลองให้ AI ออกข้อสอบที่แท็บ 💬')) + '</div></div>' +
-      '<button class="btn primary block" data-act="startExam"' + (avail ? '' : ' disabled') + '>🚀 เริ่มทำข้อสอบ</button></section>';
-    return h;
-  }
-  function feedbackBox(q, chosen) {
-    const ok = chosen === String(q.answer);
-    const ai = LETTERS.indexOf(String(q.answer));
-    return '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + (ok ? '✅ ถูกต้อง' : '❌ ยังไม่ถูก · เฉลยคือข้อ ' + esc(q.answer)) + '</b>' +
-      (!ok && ai > -1 ? '<div>' + br(q[KEYS[ai]]) + '</div>' : '') + (q.explanation ? '<div class="mt">💡 ' + br(q.explanation) + '</div>' : '') +
-      (q.reference ? '<div class="small muted mt">อ้างอิง: ' + esc(q.reference) + '</div>' : '') +
-      '<div class="row wrap mt"><button class="btn sm" data-act="speakExp" data-id="' + esc(q.id) + '">🔊 ฟังเฉลย</button>' +
-      '<button class="btn sm danger" data-act="flagQ" data-id="' + esc(q.id) + '">⚠️ แจ้งข้อนี้ผิด</button></div></div>';
-  }
-  function viewSession() {
-    const s = state.ses;
-    if (s.cur >= s.qs.length) s.cur = s.qs.length - 1;
-    const q = s.qs[s.cur];
-    const chosen = s.answers[q.id] || '';
-    const instant = s.mode !== 'mock';
-    const reveal = instant && !!chosen;
-    const nAns = answeredCount(s);
-    const nOk = s.qs.filter(function (x) { return s.answers[x.id] === String(x.answer); }).length;
-    const t = topicById(q.topic_id);
-    let h = '<section class="card"><div class="row between wrap"><div><b>' + MODE_LABEL[s.mode] + '</b> <span class="muted">· ข้อ ' + (s.cur + 1) + '/' + s.qs.length + '</span></div>' +
-      (s.mode === 'mock' ? '<div id="exTimer" class="timer' + (timeLeft(s) <= 300 ? ' warn' : '') + '">' + fmtClock(timeLeft(s)) + '</div>' : '<div class="small">✅ ถูก <b>' + nOk + '</b> / ตอบ ' + nAns + '</div>') +
-      '</div><div class="progress"><i style="width:' + Math.round(nAns * 100 / s.qs.length) + '%"></i></div></section>';
-    h += '<section class="card"><div class="row"><div class="grow small muted">' + esc(t ? t.name : '') + '</div>' +
-      '<button class="icon-btn sm" data-act="speakQ" aria-label="อ่านโจทย์">🔊</button>' +
-      (s.mode === 'mock' ? '<button class="icon-btn sm" data-act="markQ" aria-label="ทำเครื่องหมาย">' + (s.marks[q.id] ? '★' : '☆') + '</button>' : '') +
-      '</div><div class="qtext">' + (s.cur + 1) + '. ' + br(q.question) + '</div>';
-    KEYS.forEach(function (k, i) {
-      if (!q[k]) return;
-      const L = LETTERS[i];
-      let c = 'opt';
-      if (reveal) { if (L === String(q.answer)) c += ' correct'; else if (L === chosen) c += ' wrong'; }
-      else if (L === chosen) c += ' sel';
-      h += '<button class="' + c + '" data-act="pick" data-id="' + L + '"' + (reveal ? ' disabled' : '') + '><span class="ol">' + L + '</span><span class="grow">' + br(q[k]) + '</span></button>';
-    });
-    if (reveal) h += feedbackBox(q, chosen);
-    h += '<div class="row between wrap mt"><button class="btn" data-act="sesNav" data-id="-1"' + (s.cur === 0 ? ' disabled' : '') + '>‹ ก่อนหน้า</button>' +
-      (s.cur + 1 < s.qs.length ? '<button class="btn primary" data-act="sesNav" data-id="1">ถัดไป ›</button>' :
-        '<button class="btn primary" data-act="finish">' + (s.mode === 'mock' ? '🏁 ส่งข้อสอบ' : '🏁 ดูผล') + '</button>') + '</div></section>';
-    h += '<section class="card"><button class="btn ghost sm block" style="justify-content:flex-start" data-act="toggleGrid">' + (state.gridOpen ? '▾' : '▸') +
-      ' ภาพรวมทุกข้อ (ตอบแล้ว ' + nAns + '/' + s.qs.length + ')</button>';
-    if (state.gridOpen) {
-      h += '<div class="qgrid">' + s.qs.map(function (x, i) {
-        let c = 'qg';
-        const a = s.answers[x.id];
-        if (a) c += instant ? (a === String(x.answer) ? ' ok' : ' bad') : ' ans';
-        if (s.marks[x.id]) c += ' mk';
-        if (i === s.cur) c += ' cur';
-        return '<button class="' + c + '" data-act="jump" data-id="' + i + '">' + (i + 1) + '</button>';
-      }).join('') + '</div>';
-    }
-    return h + '<div class="row wrap mt">' + (s.mode === 'mock' ? '<button class="btn primary" data-act="finish">🏁 ส่งข้อสอบ</button>' : '<button class="btn" data-act="finish">🏁 จบและดูผล</button>') +
-      '<button class="btn danger" data-act="discard">🗑 ทิ้งชุดนี้</button></div></section>';
-  }
-  function viewResult() {
-    const r = state.res;
-    if (!r) { state.view = 'exam'; return viewExam(); }
-    const a = r.attempt;
-    const pass = Number(a.score) >= passPct();
-    const am = {};
-    (a.answers || []).forEach(function (x) { am[x.qid] = x; });
-    const wrongQs = r.qs.filter(function (q) { return am[q.id] && !am[q.id].correct; });
-    let h = '<button class="back" data-act="go" data-id="exam">‹ กลับหน้าข้อสอบ</button><section class="card center"><div class="muted">' + esc(a.mode) + ' · ' + fmtDate(a.date) + '</div>' +
-      '<div class="big-score ' + (pass ? 'pass' : 'fail') + '">' + round1(a.score) + '%</div><div><b>' + (pass ? '🎉 ผ่านเกณฑ์' : '💪 ยังไม่ผ่านเกณฑ์') + '</b> <span class="muted">(เกณฑ์ ' + passPct() + '%)</span></div>' +
-      '<div class="stats mt">' + stat(a.correct, 'ตอบถูก') + stat(a.total - a.correct, 'ผิด / ไม่ตอบ') + stat(fmtClock(a.time_used), 'เวลาที่ใช้') + stat(a.total, 'จำนวนข้อ') + '</div></section>';
-    const byT = {};
-    r.qs.forEach(function (q) {
-      const x = am[q.id];
-      if (!x) return;
-      const k = q.topic_id || '-';
-      if (!byT[k]) byT[k] = { n: 0, c: 0 };
-      byT[k].n++;
-      if (x.correct) byT[k].c++;
-    });
-    const tk = Object.keys(byT);
-    if (tk.length > 1) {
-      h += '<section class="card"><h2>คะแนนแยกตามหัวข้อ</h2>' + tk.map(function (k) {
-        const t = topicById(k);
-        const p = Math.round(byT[k].c * 100 / byT[k].n);
-        const ok = p >= passPct();
-        return '<div class="trow"><div class="row"><span class="grow">' + esc(t ? t.name : 'ไม่ระบุหัวข้อ') + '</span><b class="' + (ok ? 'pass' : 'fail') + '">' + byT[k].c + '/' + byT[k].n + ' (' + p + '%)</b></div>' +
-          '<div class="bar mt"><i style="width:' + p + '%;background:var(' + (ok ? '--ok' : '--bad') + ')"></i></div></div>';
-      }).join('') + '</section>';
-    }
-    h += '<div class="row wrap mb">' + (wrongQs.length ? '<button class="btn primary" data-act="retryWrong">🔁 ฝึกซ้ำเฉพาะข้อที่ผิด (' + wrongQs.length + ')</button>' : '') +
-      '<button class="btn" data-act="go" data-id="exam">🔄 ทำชุดใหม่</button></div>';
-    const f = r.filter || 'all';
-    h += '<section class="card"><h2>ทวนคำตอบ</h2><div class="seg">' + segBtn('resFilter', 'all', 'ทั้งหมด (' + r.qs.length + ')', f) +
-      segBtn('resFilter', 'wrong', 'ผิด (' + wrongQs.length + ')', f) + segBtn('resFilter', 'right', 'ถูก (' + (r.qs.length - wrongQs.length) + ')', f) + '</div>';
-    let shown = 0;
-    r.qs.forEach(function (q, i) {
-      const x = am[q.id] || { chosen: '', correct: false };
-      if ((f === 'wrong' && x.correct) || (f === 'right' && !x.correct)) return;
-      shown++;
-      h += '<div class="rv"><div class="small muted">ข้อ ' + (i + 1) + ' · ' + (x.correct ? '<span class="pass">✅ ถูก</span>' : (x.chosen ? '<span class="fail">❌ ผิด</span>' : '<span class="fail">⭕ ไม่ได้ตอบ</span>')) + '</div>' +
-        '<div class="qtext">' + br(q.question) + '</div>';
-      KEYS.forEach(function (k, j) {
-        if (!q[k]) return;
-        const L = LETTERS[j];
-        let c = 'opt';
-        if (L === String(q.answer)) c += ' correct'; else if (L === x.chosen) c += ' wrong';
-        h += '<div class="' + c + '"><span class="ol">' + L + '</span><span class="grow">' + br(q[k]) + '</span></div>';
-      });
-      if (q.explanation) h += '<div class="fb">💡 ' + br(q.explanation) + (q.reference ? '<div class="small muted mt">อ้างอิง: ' + esc(q.reference) + '</div>' : '') + '</div>';
-      h += '<div class="row wrap mt"><button class="btn sm" data-act="speakExp" data-id="' + esc(q.id) + '">🔊 ฟังเฉลย</button><button class="btn sm danger" data-act="flagQ" data-id="' + esc(q.id) + '">⚠️ แจ้งข้อนี้ผิด</button></div></div>';
-    });
-    if (!shown) h += '<div class="empty">ไม่มีข้อในกลุ่มนี้</div>';
-    return h + '</section>';
-  }
-  function chartSvg(items) {
-    const W = 600, H = 220, L = 36, R = 14, T = 12, B = 28;
-    const pw = W - L - R, ph = H - T - B, n = items.length;
-    function x(i) { return n === 1 ? L + pw / 2 : L + i * pw / (n - 1); }
-    function y(v) { return T + ph - (Math.max(0, Math.min(100, Number(v) || 0)) / 100) * ph; }
-    let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
-    [0, 25, 50, 75, 100].forEach(function (v) {
-      s += '<line class="ch-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="ch-txt" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
-    });
-    s += '<line class="ch-pass" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(passPct()) + '" y2="' + y(passPct()) + '"/>';
-    if (n > 1) s += '<polyline class="ch-line" points="' + items.map(function (h, i) { return x(i).toFixed(1) + ',' + y(h.score).toFixed(1); }).join(' ') + '"/>';
-    items.forEach(function (h, i) { s += '<circle class="ch-dot" cx="' + x(i).toFixed(1) + '" cy="' + y(h.score).toFixed(1) + '" r="5"/>'; });
-    return s + '</svg>';
-  }
-  function viewExamStats() {
-    const topics = topicsOfAnn();
-    const hist = allHistory();
-    const st = qStats();
-    const pass = passPct();
-    const pool = questionsIn(topics.map(function (t) { return t.id; }));
-    const done = pool.filter(function (q) { return (st[q.id] || {}).n > 0; }).length;
-    const last10 = hist.slice(-10);
-    let avg = 0, best = 0;
-    last10.forEach(function (h) { avg += Number(h.score) || 0; });
-    if (last10.length) avg = round1(avg / last10.length);
-    hist.forEach(function (h) { best = Math.max(best, Number(h.score) || 0); });
-    let h = '<section class="card"><h2>📊 ภาพรวม</h2><div class="stats">' + stat(hist.length, 'ชุดที่ทำแล้ว') + stat(avg + '%', 'เฉลี่ย 10 ครั้งหลัง') +
-      stat(round1(best) + '%', 'คะแนนสูงสุด') + stat(done + '/' + pool.length, 'ข้อที่เคยทำ') + '</div></section>';
-    if (hist.length) h += '<section class="card"><h2>📈 พัฒนาการคะแนน</h2>' + chartSvg(hist.slice(-20)) + '<div class="small muted">20 ครั้งล่าสุด · เส้นประ = เกณฑ์ผ่าน ' + pass + '%</div></section>';
-    const rows = topics.map(function (t) {
-      const qs = questionsIn([t.id]);
-      let n = 0, w = 0, cov = 0, wr = 0;
-      qs.forEach(function (q) {
-        const s = st[q.id];
-        if (!s) return;
-        n += s.n; w += s.w;
-        if (s.n) cov++;
-        if (s.last === 'ผิด') wr++;
-      });
-      return { t: t, qs: qs.length, cov: cov, wr: wr, acc: n ? Math.round((n - w) * 100 / n) : -1 };
-    }).sort(function (a, b) { return (a.acc < 0 ? 1000 : a.acc) - (b.acc < 0 ? 1000 : b.acc); });
-    h += '<section class="card"><h2>🎯 ความแม่นแยกตามหัวข้อ</h2>' + (rows.length ? rows.map(function (r) {
-      const ok = r.acc >= pass;
-      return '<div class="trow"><div class="row"><b class="grow">' + esc(r.t.name) + '</b>' + (r.acc < 0 ? '<span class="small muted">ยังไม่เคยทำ</span>' : '<b class="' + (ok ? 'pass' : 'fail') + '">' + r.acc + '%</b>') + '</div>' +
-        '<div class="bar mt"><i style="width:' + Math.max(r.acc, 0) + '%;background:var(' + (ok ? '--ok' : '--bad') + ')"></i></div>' +
-        '<div class="row wrap small muted mt"><span class="grow">ทำแล้ว ' + r.cov + '/' + r.qs + ' ข้อ' + (r.wr ? ' · ค้างทวน ' + r.wr : '') + '</span>' +
-        (r.qs ? '<button class="btn sm" data-act="practiceTopic" data-id="' + esc(r.t.id) + '">✏️ ฝึก</button>' : '') +
-        (r.wr ? '<button class="btn sm" data-act="reviewTopic" data-id="' + esc(r.t.id) + '">🔁 ทวน</button>' : '') + '</div></div>';
-    }).join('') : '<div class="empty">ยังไม่มีหัวข้อ</div>') + '</section>';
-    h += '<section class="card"><h2>🕘 ประวัติการสอบ</h2>';
-    if (!hist.length) h += '<div class="empty">ยังไม่มีประวัติการสอบ</div>';
-    else {
-      h += hist.slice(-30).reverse().map(function (x) {
-        const lbl = topicLabel(x.topic_ids);
-        return '<button class="hrow" data-act="openHist" data-id="' + esc(x.id) + '"><span class="score-pill ' + (Number(x.score) >= pass ? 'pass' : 'fail') + '">' + round1(x.score) + '%</span>' +
-          '<span class="grow"><b>' + esc(x.mode || '') + '</b> <span class="small muted">' + fmtDate(x.date) + '</span><span class="qt">ถูก ' + x.correct + '/' + x.total +
-          (Number(x.time_used) ? ' · ' + fmtDur(x.time_used) : '') + (lbl ? ' · ' + esc(lbl) : '') + (x.synced === false ? ' · ☁️ รอส่ง' : '') + '</span></span><span class="muted">›</span></button>';
-      }).join('');
-    }
-    return h + '</section>';
-  }
-
-  /* ---------- ถาม AI ---------- */
-  function viewChat() {
-    let h = '<div class="seg">' + segBtn('aiTab', 'chat', '💬 ถาม-ตอบ', state.aiTab) + segBtn('aiTab', 'gen', '🧠 AI ออกข้อสอบ', state.aiTab) + '</div>';
-    if (!aiInfo().hasKey) {
-      return h + '<section class="card"><div class="banner">⚠️ ยังไม่ได้ตั้งคีย์ Gemini</div><p class="muted">ไปที่ <b>⚙️ ตั้งค่า > คีย์ Gemini</b> แล้วเพิ่มคีย์ (ใส่ได้หลายคีย์)</p></section>';
-    }
-    return h + (state.aiTab === 'gen' ? viewGen() : viewChatBox());
-  }
-  function viewChatBox() {
-    const topics = topicsOfAnn();
-    const c = chatState();
-    const msgs = c.msgs;
-    const np = procCount(chatTopicIds());
-    let h = '<section class="card"><label class="field" style="margin-top:0"><span>ถามจากเอกสารในหัวข้อ</span><select data-change="chatTopic"><option value="all">ทุกหัวข้อในประกาศนี้</option>' +
-      topics.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === cfg.chatTopic ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="field"><span>ความยาวคำตอบ (สั้น = ตอบเร็วที่สุด)</span><div class="chips">' + DETAILS.map(function (l) { return chipBtn('ansLen', l, l, cfg.ansLen === l); }).join('') + '</div></div>' +
-      '<label class="switch"><input type="checkbox" data-change="aiGeneral"' + (cfg.aiGeneral ? ' checked' : '') + '><span>ใช้ความรู้ทั่วไปได้ ถ้าเอกสารไม่มีข้อมูล</span></label>' +
-      selectField('อ่านคำตอบออกเสียง', 'autoSpeak', [['voice', 'เมื่อถามด้วยไมค์'], ['always', 'ทุกครั้ง'], ['off', 'ไม่อ่าน']], cfg.autoSpeak) +
-      (np ? '' : '<div class="banner"><div>⚠️ หัวข้อที่เลือกยังไม่มีเอกสารที่ประมวลผลแล้ว</div><button class="btn sm" data-act="goDocs" data-id="all">ไปประมวลผล</button></div>') + '</section>';
-    h += '<section class="card"><div class="chat">';
-    if (!msgs.length) h += '<div class="empty">ถามเรื่องกฎหมายหรืองานช่างได้เลยครับ<br><span class="small">กด 🎤 เพื่อพูดคำถามแทนการพิมพ์</span></div>';
-    msgs.forEach(function (m) {
-      if (m.role === 'user') { h += '<div class="bub me">' + br(m.text) + '</div>'; return; }
-      if (m.err) { h += '<div class="bub err">' + esc(m.text) + '</div>'; return; }
-      h += '<div class="bub ai">' + mdLite(m.text) +
-        (m.sources && m.sources.length ? '<div class="meta">📚 ' + m.sources.map(esc).join(', ') + '</div>' : '') +
-        '<div class="meta">' + (m.model ? 'AI ' + esc(m.model) + ' · ' : '') + (m.ms ? (m.ms / 1000).toFixed(1) + ' วินาที' : '') + (m.reused ? ' · ⚡ ใช้เอกสารชุดเดิม' : '') + '</div>' +
-        '<button class="btn ghost sm" data-act="speakAI" data-id="' + m.t + '">🔊 ฟังคำตอบ</button></div>';
-    });
-    if (state.chatBusy) h += '<div class="bub ai"><span class="typing"><span></span><span></span><span></span></span> <span class="small muted">กำลังคิด <span id="thinkT">0 วิ</span></span></div>';
-    h += '</div>';
-    const last = msgs[msgs.length - 1];
-    const chips = state.chatBusy ? [] : (last && last.role === 'model' && !last.err ? FOLLOW : (msgs.length ? [] : SUGGEST));
-    if (chips.length) {
-      h += '<div class="small muted">' + (msgs.length ? '↪ ถามต่อ:' : '💡 ลองถาม:') + '</div><div class="chips mb">' +
-        chips.map(function (s) { return '<button class="chip" data-act="ask" data-text="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>';
-    }
-    h += '<div class="composer"><button id="micBtn" class="icon-btn mic' + (state.listening ? ' on' : '') + '" data-act="mic" aria-label="พูดคำถาม">🎤</button>' +
-      '<textarea id="chatIn" rows="2" placeholder="พิมพ์คำถาม แล้วกด ➤ (หรือ Enter)" data-input="chatDraft">' + esc(state.chatDraft) + '</textarea>' +
-      '<button class="icon-btn send" data-act="sendChat" aria-label="ส่ง"' + (state.chatBusy ? ' disabled' : '') + '>➤</button></div>' +
-      '<div class="row wrap mt"><button class="btn ghost sm" data-act="newChat">🧹 เริ่มเรื่องใหม่</button>' +
-      '<span class="small muted">ถามต่อเรื่องเดิมจะเร็วขึ้น ถ้าเปลี่ยนเรื่อง กด "เริ่มเรื่องใหม่"</span></div></section>';
-    return h;
-  }
-  function viewGen() {
-    const topics = topicsOfAnn();
-    const tid = genTopicId();
-    const np = procCount([tid]);
-    let h = '<section class="card"><h2>🧠 ให้ AI ออกข้อสอบ</h2><p class="muted small">AI อ่านเอกสารของหัวข้อที่เลือก แล้วออกข้อสอบ 4 ตัวเลือก พร้อมเฉลยและคำอธิบาย บันทึกลงคลังให้เอง</p>' +
-      '<label class="field"><span>หัวข้อ</span><select data-change="genTopic">' + topics.map(function (t) {
-        return '<option value="' + esc(t.id) + '"' + (t.id === tid ? ' selected' : '') + '>' + esc(t.name) + ' (ประมวลผลแล้ว ' + procCount([t.id]) + ' ฉบับ)</option>';
-      }).join('') + '</select></label>' +
-      '<div class="field"><span>จำนวนข้อ</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chipBtn('genCountSet', n, n + ' ข้อ', cfg.genCount === n); }).join('') + '</div></div>' +
-      '<div class="field"><span>ระดับความยาก</span><div class="chips">' + ['ง่าย', 'กลาง', 'ยาก'].map(function (d) { return chipBtn('genDiffSet', d, d, cfg.genDiff === d); }).join('') + '</div></div>' +
-      (np ? '' : '<div class="banner"><div>⚠️ หัวข้อนี้ยังไม่มีเอกสารที่ประมวลผลแล้ว</div><button class="btn sm" data-act="goDocs" data-id="' + esc(tid) + '">ไปประมวลผล</button></div>') +
-      '<button class="btn primary block" data-act="doGen"' + (state.genBusy || !np ? ' disabled' : '') + '>' +
-      (state.genBusy ? '⏳ AI กำลังออกข้อสอบ... <span id="genT">0 วิ</span>' : '✨ ออกข้อสอบ ' + cfg.genCount + ' ข้อ') + '</button>' +
-      (state.genMsg && !state.genBusy ? '<div class="msg">' + esc(state.genMsg) + '</div>' : '') + '</section>';
-    if (state.genResult && state.genResult.length) {
-      h += '<section class="card"><div class="row wrap between mb"><h2 style="margin:0">ข้อสอบที่เพิ่งสร้าง (' + state.genResult.length + ')</h2>' +
-        '<button class="btn primary sm" data-act="startGenExam">✏️ ทำชุดนี้เลย</button></div>' + state.genResult.map(function (q, i) {
-          return '<div class="rv"><div class="qtext">' + (i + 1) + '. ' + br(q.question) + '</div>' + KEYS.map(function (k, j) {
-            return '<div class="opt' + (LETTERS[j] === String(q.answer) ? ' correct' : '') + '"><span class="ol">' + LETTERS[j] + '</span><span class="grow">' + br(q[k]) + '</span></div>';
-          }).join('') + '<div class="small muted mt">💡 ' + br(q.explanation) + '</div></div>';
-        }).join('') + '</section>';
-    }
-    return h;
-  }
-
-  /* ---------- ตั้งค่า ---------- */
-  function viewSettings() {
-    const ai = aiInfo();
-    const kb = Math.round(((localStorage.getItem(K_DATA) || '').length * 2) / 1024);
-    let h = '<section class="card"><h2>🔊 เสียงอ่าน</h2>' + voicePicker() +
-      '<label class="switch"><input type="checkbox" data-change="allVoices"' + (cfg.allVoices ? ' checked' : '') + '><span>แสดงเสียงทุกภาษาในเครื่อง</span></label>' +
-      speedPanel(true) +
-      selectField('เวลาคิดก่อนเฉลย (โหมดฟังถาม-ตอบ)', 'qaPause', [['3', '3 วินาที'], ['5', '5 วินาที'], ['10', '10 วินาที'], ['15', '15 วินาที']], String(cfg.qaPause)) +
-      '<button class="btn" data-act="testVoice">▶ ทดสอบเสียง</button>' +
-      '<p class="small muted">💡 ' + (isIOS() ? 'เสียงไทยที่ชัดที่สุดบน iPad: การตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่อ่านออกเสียง > เสียง > ไทย แล้วดาวน์โหลดเสียงแบบ "ปรับปรุง" หรือ "พรีเมียม" จากนั้นเลือก "ตามการตั้งค่าของ iPad" หรือเลือกชื่อเสียงนั้นด้านบน' : 'บนคอมพิวเตอร์ เสียงไทยที่ชัดที่สุดคือ Microsoft Edge (มีเสียงออนไลน์ Premwadee / Niwat ในตัว) หรือ Mac ที่เพิ่มเสียง Kanya / Narisa ในระบบ') + '</p></section>';
-    const nk = (ai.keys || []).length;
-    h += '<section class="card"><h2>🤖 AI · คีย์ Gemini</h2>' +
-      '<p class="muted small">ใช้คีย์ตามลำดับ เริ่มจากคีย์แรก เมื่อโควตาหมดจะสลับไปคีย์ถัดไปอัตโนมัติ และแจ้งเตือนในแอป' + (ai.model ? ' · รุ่นล่าสุดที่ใช้: ' + esc(ai.model) : '') + '</p>' +
-      keysHtml() +
-      (nk >= 5 ? '<p class="small muted">ใส่ครบ 5 คีย์แล้ว ลบคีย์เก่าก่อนจึงจะเพิ่มได้</p>' :
-        '<h3 style="margin:16px 0 0">➕ เพิ่มคีย์</h3>' +
-        '<label class="field"><span>ชื่อเรียก (เช่น เมลหลัก, เมลสำรอง)</span><input id="kName" type="text" maxlength="30" autocomplete="off"></label>' +
-        '<label class="field"><span>คีย์ API จาก aistudio.google.com</span><input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
-        '<label class="field"><span>PIN ยืนยัน</span><input id="kPin" type="password" inputmode="numeric" autocomplete="off"></label>' +
-        '<div id="kMsg" class="msg" role="status"></div>' +
-        '<button class="btn primary" data-act="keyAdd">➕ เพิ่มคีย์</button>') +
-      '<div class="mt"><button class="btn" data-act="aiCheck">🧪 ตรวจทุกคีย์</button></div>' +
-      (state.aiMsg ? '<div class="msg">' + br(state.aiMsg) + '</div>' : '') +
-      '<p class="small muted">💡 โควตาฟรีนับต่อโปรเจกต์ Google ไม่ใช่ต่อคีย์ คีย์ที่สร้างจากเมลเดียวกัน (หรือโปรเจกต์เดียวกัน) โควตาจะหมดพร้อมกัน ควรสร้างจากคนละเมล</p></section>';
-    h += '<section class="card"><h2>🔗 การเชื่อมต่อ</h2>' + connFields() + '<button class="btn primary" data-act="connect">ทดสอบและบันทึก</button></section>';
-    h += '<section class="card"><h2>🎨 การแสดงผล</h2>' + selectField('ธีม', 'theme', [['auto', 'ตามระบบเครื่อง'], ['light', 'สว่าง'], ['dark', 'กลางคืน']], cfg.theme) +
-      selectField('ขนาดตัวอักษร', 'font', [['normal', 'ปกติ'], ['large', 'ใหญ่'], ['xlarge', 'ใหญ่มาก']], cfg.font) + '</section>';
-    h += '<section class="card"><h2>📝 ข้อมูลการสอบ</h2><p class="muted">รอส่งขึ้นชีต: ผลสอบ ' + pendingCount() + ' ชุด · แจ้งข้อผิด ' + loadJSON(K_FLAGS, []).length + ' รายการ</p>' +
-      '<div class="row wrap"><button class="btn" data-act="sync">⇪ ส่งตอนนี้</button><button class="btn danger" data-act="clearHistory">ล้างประวัติและสถิติการสอบ</button></div></section>';
-    h += '<section class="card"><h2>💾 ข้อมูลในเครื่อง</h2><p class="muted">ข้อมูลล่าสุด: ' + fmtDate(data && data.savedAt) + ' · ประมาณ ' + kb + ' KB</p>' +
-      '<div class="row wrap"><button class="btn" data-act="sync">⟳ อัปเดตข้อมูล</button><button class="btn danger" data-act="clearData">ล้างข้อมูลในเครื่อง</button>' +
-      '<button class="btn danger" data-act="resetAll">ลบการตั้งค่าทั้งหมด</button></div></section>';
-    return h + '<p class="small muted">แอป v' + APP_VERSION + ' · หลังบ้าน v' + esc((data && data.version) || '-') + '</p>';
-  }
-
-  const VIEWS = { home: viewHome, learn: viewLearn, topic: viewTopic, docs: viewDocs, listen: viewListen,
-    exam: viewExam, result: viewResult, chat: viewChat, settings: viewSettings };
-
-  /* =========== การกดปุ่ม =========== */
-  function goTo(view) { state.view = view; render(); window.scrollTo(0, 0); }
-
-  const ACTIONS = {
-    go: function (id) { goTo(id); },
-    openTopic: function (id) { state.topicId = id; goTo('topic'); },
-    sync: function () { refresh(false); },
-    connect: function (id, el) {
-      const url = byId('fUrl').value.trim();
-      const pin = byId('fPin').value.trim();
-      const msg = byId('fMsg');
-      function fail(t) { msg.textContent = '❌ ' + t; msg.className = 'msg bad'; }
-      if (url.indexOf('https://script.google.com/') !== 0 || url.slice(-5) !== '/exec') { fail('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec'); return; }
-      if (pin.length < 4) { fail('กรุณาใส่ PIN'); return; }
-      const fromSettings = state.view === 'settings' && isReady();
-      const old = { apiUrl: cfg.apiUrl, pin: cfg.pin };
-      cfg.apiUrl = url;
-      cfg.pin = pin;
-      el.disabled = true;
-      el.textContent = 'กำลังเชื่อมต่อ...';
-      api('bootstrap').then(function (d) {
-        d.savedAt = new Date().toISOString();
-        data = d;
-        saveData();
-        saveCfg();
-        toast('เชื่อมต่อสำเร็จ ✅');
-        goTo(fromSettings ? 'settings' : 'home');
-      }).catch(function (err) {
-        cfg.apiUrl = old.apiUrl;
-        cfg.pin = old.pin;
-        fail(err.message);
-        el.disabled = false;
-        el.textContent = 'ลองอีกครั้ง';
-      });
-    },
-
-    // ฟัง
-    quickListen: function (id) { state.listenMode = id; state.listenTopic = 'all'; goTo('listen'); playSelection(0); },
-    listenTopic: function (id) { state.listenMode = 'summary'; state.listenTopic = id; goTo('listen'); playSelection(0); },
-    listenQA: function (id) { state.listenMode = 'qa'; state.listenTopic = id; goTo('listen'); playSelection(0); },
-    mode: function (id) { state.listenMode = id; render(); },
-    playAt: function (id) { if (player.key === selKey() && player.queue.length) playItem(Number(id)); else playSelection(Number(id)); },
-    pToggleSel: function () { if (player.key === selKey() && player.queue.length) togglePlay(); else playSelection(0); },
-    pToggle: function () { togglePlay(); },
-    pNext: function () { nextItem(); },
-    pPrev: function () { prevItem(); },
-    pStop: function () { stopAll(); },
-    rateStep: function (id) { setRate(cfg.rate + Number(id)); },
-    rateSet: function (id) { setRate(id); },
-    pitchReset: function () { setPitch(1); render(); },
-    speakOne: function (id) {
-      const s = list('summaries').find(function (x) { return x.id === id; });
-      if (!s) return;
-      const d = docById(s.doc_id);
-      speakText(s.id, d ? d.title : 'สรุป', s.text);
-    },
-    listenDoc: function (id) {
-      const d = docById(id);
-      const sums = docSums(id);
-      if (!d || !sums.length) return;
-      player.queue = sums.map(function (s) { return { id: s.id, title: d.title, text: s.text, chunks: chunkText(s.text) }; });
-      player.key = 'doc|' + id;
-      playItem(0);
-      toast('🎧 กำลังฟังสรุป: ' + shortText(d.title, 40));
-    },
-
-    // เอกสาร
-    goDocs: function (id) { state.docTopic = id || 'all'; state.docQ = ''; goTo('docs'); },
-    goDocsPend: function () { state.docTopic = 'all'; goTo('docs'); ACTIONS.procAll(); },
-    docTopic: function (id) { state.docTopic = id; render(); },
-    toggleDoc: function (id) { state.openDoc = state.openDoc === id ? '' : id; refreshDocsUI(); },
-    // ข้อสอบ
-    examTab: function (id) { state.examTab = id; render(); },
-    exMode: function (id) { cfg.exMode = id; saveCfg(); render(); },
-    exTopic: function (id) {
-      if (id === 'all') cfg.exTopics = [];
-      else {
-        const i = cfg.exTopics.indexOf(id);
-        if (i > -1) cfg.exTopics.splice(i, 1); else cfg.exTopics.push(id);
-      }
-      saveCfg();
-      render();
-    },
-    exCountSet: function (id) { cfg.exCount = Number(id); saveCfg(); render(); },
-    exMinSet: function (id) { cfg.exMin = Number(id); saveCfg(); render(); },
-    startExam: function () {
-      if (!guardSession()) return;
-      startSession({ mode: cfg.exMode, tids: selectedTopics().tids, count: examCount(), minutes: examMinutes(), smart: cfg.exSmart });
-    },
-    quickExam: function (id) {
-      if (!guardSession()) return;
-      cfg.exMode = id;
-      saveCfg();
-      startSession({ mode: id, tids: topicsOfAnn().map(function (t) { return t.id; }), count: examCount(), minutes: examMinutes(), smart: cfg.exSmart });
-    },
-    practiceTopic: function (id) {
-      if (!guardSession()) return;
-      startSession({ mode: 'practice', tids: [id], count: examCount(), smart: cfg.exSmart });
-    },
-    reviewTopic: function (id) {
-      if (!guardSession()) return;
-      startSession({ mode: 'review', tids: [id], count: examCount() });
-    },
-    retryWrong: function () {
-      const r = state.res;
-      if (!r) return;
-      const am = {};
-      (r.attempt.answers || []).forEach(function (x) { am[x.qid] = x; });
-      const wrong = r.qs.filter(function (q) { return am[q.id] && !am[q.id].correct; });
-      if (!wrong.length) { toast('ไม่มีข้อที่ผิด'); return; }
-      if (!guardSession()) return;
-      startSession({ mode: 'practice', qs: wrong, count: wrong.length });
-    },
-    startGenExam: function () {
-      const qs = state.genResult;
-      if (!qs || !qs.length) return;
-      if (!guardSession()) return;
-      startSession({ mode: 'practice', qs: qs, count: qs.length });
-    },
-    pick: function (id) {
-      const s = state.ses;
-      if (!s) return;
-      const q = s.qs[s.cur];
-      if (s.mode !== 'mock' && s.answers[q.id]) return;
-      s.answers[q.id] = id;
-      saveSession();
-      render();
-    },
-    sesNav: function (id) {
-      const s = state.ses;
-      if (!s) return;
-      s.cur = Math.max(0, Math.min(s.qs.length - 1, s.cur + Number(id)));
-      saveSession();
-      render();
-      window.scrollTo(0, 0);
-    },
-    jump: function (id) {
-      const s = state.ses;
-      if (!s) return;
-      s.cur = Math.max(0, Math.min(s.qs.length - 1, Number(id)));
-      saveSession();
-      render();
-      window.scrollTo(0, 0);
-    },
-    toggleGrid: function () { state.gridOpen = !state.gridOpen; render(); },
-    markQ: function () {
-      const s = state.ses;
-      if (!s) return;
-      const q = s.qs[s.cur];
-      s.marks[q.id] = !s.marks[q.id];
-      saveSession();
-      render();
-    },
-    finish: function () {
-      const s = state.ses;
-      if (!s) return;
-      const left = s.qs.length - answeredCount(s);
-      if (s.mode === 'mock' && left && !window.confirm('ยังไม่ได้ตอบ ' + left + ' ข้อ ต้องการส่งข้อสอบเลยไหม?')) return;
-      finishSession(false);
-    },
-    discard: function () {
-      if (!window.confirm('ทิ้งข้อสอบชุดนี้โดยไม่บันทึกผล?')) return;
-      endSession();
-      render();
-    },
-    speakQ: function () {
-      const s = state.ses;
-      if (!s) return;
-      const q = s.qs[s.cur];
-      let t = 'คำถาม. ' + q.question;
-      KEYS.forEach(function (k, i) { if (q[k]) t += NL + 'ข้อ ' + LETTERS[i] + '. ' + q[k]; });
-      speakText('q' + q.id, 'โจทย์', t);
-    },
-    speakExp: function (id) {
-      const q = findQ(id);
-      if (!q) return;
-      const ai = LETTERS.indexOf(String(q.answer));
-      let t = 'เฉลย ข้อ ' + q.answer + (ai > -1 && q[KEYS[ai]] ? '. ' + q[KEYS[ai]] : '');
-      if (q.explanation) t += NL + 'คำอธิบาย. ' + q.explanation;
-      speakText('exp' + id, 'เฉลย', t);
-    },
-    flagQ: function (id) {
-      const reason = window.prompt('ข้อนี้ผิดตรงไหน (ไม่ใส่ก็ได้)', '');
-      if (reason === null) return;
-      const fl = loadJSON(K_FLAGS, []);
-      fl.push({ id: id, reason: reason.trim() });
-      saveJSON(K_FLAGS, fl);
-      toast('⚠️ บันทึกการแจ้งแล้ว จะส่งให้ผู้ดูแลเมื่อออนไลน์');
-      syncAll().catch(function () { /* ส่งรอบหน้า */ });
-    },
-    resFilter: function (id) { if (state.res) { state.res.filter = id; render(); } },
-    openHist: function (id) {
-      const h = allHistory().find(function (x) { return String(x.id) === String(id); });
-      if (!h) return;
-      const qs = (Array.isArray(h.answers) ? h.answers : []).map(function (a) { return findQ(a.qid); })
-        .filter(function (q) { return q; }).map(snapQ);
-      if (!qs.length) { toast('ประวัติชุดนี้ไม่มีรายละเอียดรายข้อ'); return; }
-      state.res = { attempt: h, qs: qs, filter: 'all' };
-      goTo('result');
-    },
-
-    // ถาม AI / ออกข้อสอบ
-    aiTab: function (id) { state.aiTab = id; render(); },
-    aiGo: function (id) { state.aiTab = id; goTo('chat'); },
-    chatTopicGo: function (id) { cfg.chatTopic = id; saveCfg(); state.aiTab = 'chat'; goTo('chat'); },
-    genTopicGo: function (id) { cfg.genTopic = id; saveCfg(); state.aiTab = 'gen'; goTo('chat'); },
-    ansLen: function (id) { cfg.ansLen = id; saveCfg(); render(); },
-    genCountSet: function (id) { cfg.genCount = Number(id); saveCfg(); render(); },
-    genDiffSet: function (id) { cfg.genDiff = id; saveCfg(); render(); },
-    doGen: function () { genQuiz(); },
-    sendChat: function () { sendChat(); },
-    ask: function (id, el) { sendChat(el.getAttribute('data-text')); },
-    mic: function () { toggleMic(); },
-    newChat: function () { saveJSON(K_CHAT, { cid: '', msgs: [] }); state.chatDraft = ''; render(); },
-    speakAI: function (id) {
-      const m = chatState().msgs.find(function (x) { return String(x.t) === String(id); });
-      if (m) speakText('chat' + id, 'คำตอบ AI', plainText(m.text));
-    },
-    aiCheck: function () {
-      state.aiMsg = '⏳ กำลังตรวจทุกคีย์ (อาจใช้เวลาสักครู่)...';
-      render();
-      api('aiCheck', {}, 120000).then(function (r) {
-        state.aiMsg = (r.keys || []).map(function (k, i) {
-          return (i + 1) + '. ' + k.name + ' (••••' + k.tail + '): ' + (k.ok ? '✅ ใช้ได้ · รุ่น ' + k.model : '❌ ' + k.error);
-        }).join(NL);
-      }).catch(function (err) {
-        state.aiMsg = '⚠️ ' + err.message;
-      }).then(function () { if (state.view === 'settings') render(); });
-    },
-    keyAdd: function (id, el) {
-      const msg = byId('kMsg');
-      function fail(t) { if (msg) { msg.textContent = '❌ ' + t; msg.className = 'msg bad'; } }
-      const name = byId('kName').value.trim();
-      const key = byId('kKey').value.trim();
-      const pin = byId('kPin').value.trim();
-      if (key.length < 20 || /\s/.test(key)) { fail('คีย์ไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง'); return; }
-      if (pin.length < 4) { fail('ใส่ PIN เพื่อยืนยัน'); return; }
-      el.disabled = true;
-      el.textContent = 'กำลังตรวจคีย์...';
-      api('keyAdd', { name: name, key: key, confirmPin: pin }, 60000).then(function (r) {
-        applyKeys(r.keys);
-        toast('✅ เพิ่มคีย์แล้ว');
-        render();
-      }).catch(function (err) {
-        fail(err.message);
-        el.disabled = false;
-        el.textContent = '➕ เพิ่มคีย์';
-      });
-    },
-    keyDel: function (id) {
-      const k = (aiInfo().keys || []).find(function (x) { return x.id === id; });
-      if (!k || !window.confirm('ลบคีย์ "' + k.name + '" ?')) return;
-      const pin = window.prompt('ใส่ PIN เพื่อยืนยันการลบคีย์', '');
-      if (pin === null) return;
-      api('keyDelete', { id: id, confirmPin: pin.trim() }).then(function (r) {
-        applyKeys(r.keys);
-        toast('ลบคีย์แล้ว');
-        render();
-      }).catch(function (err) { toast('⚠️ ' + err.message); });
-    },
-    keyMove: function (id, el) {
-      api('keyMove', { id: id, dir: Number(el.getAttribute('data-dir')) }).then(function (r) {
-        applyKeys(r.keys);
-        render();
-      }).catch(function (err) { toast('⚠️ ' + err.message); });
-    },
-    keyCheck: function (id, el) {
-      el.disabled = true;
-      el.textContent = '...';
-      api('keyCheck', { id: id }, 60000).then(function (r) {
-        applyKeys(r.keys);
-        toast(r.result.ok ? '✅ คีย์ "' + r.result.name + '" ใช้ได้ (รุ่น ' + r.result.model + ')' : '❌ คีย์ "' + r.result.name + '": ' + r.result.error);
-        render();
-      }).catch(function (err) {
-        toast('⚠️ ' + err.message);
-        el.disabled = false;
-        el.textContent = 'ตรวจ';
-      });
-    },
-    dismissKey: function () { const b = byId('keybar'); if (b) b.hidden = true; },
-    testVoice: function () { speakText('test', 'ทดสอบเสียง', 'สวัสดีครับ นี่คือเสียงที่ใช้อ่านเนื้อหาสำหรับเตรียมสอบ'); },
-
-    // เอกสาร
-    runDoc: function (id) { queueDoc(id, false); },
-    reExtract: function (id) { queueDoc(id, true); },
-    procAll: function () {
-      if (!aiInfo().hasKey) { toast('ยังไม่ได้ตั้งคีย์ Gemini'); return; }
-      const pend = libDocs().filter(function (d) { return d.status !== 'ประมวลผลแล้ว' && !state.busy[d.id]; });
-      if (!pend.length) { toast('ไม่มีเอกสารที่ค้างประมวลผล'); return; }
-      pend.forEach(function (d) { queueDoc(d.id, false); });
-    },
-    scanFolder: function (id, el) {
-      if (!navigator.onLine) { toast('ต้องต่ออินเทอร์เน็ต'); return; }
-      el.disabled = true;
-      toast('🔍 กำลังหาไฟล์ใหม่ใน Drive...');
-      api('scanFolder', {}, 120000).then(function (r) {
-        toast(r.added ? '✅ พบไฟล์ใหม่ ' + r.added + ' ไฟล์' + (r.noTopic ? ' (ยังไม่ระบุหัวข้อ ' + r.noTopic + ')' : '') : 'ไม่พบไฟล์ใหม่');
-        return refresh(true);
-      }).catch(function (err) {
-        toast('⚠️ ' + err.message);
-      }).then(function () { el.disabled = false; });
-    },
-    openFolder: function () { if (aiInfo().folderUrl) window.open(aiInfo().folderUrl, '_blank'); },
-    openDoc: function (id) { const d = docById(id); if (d && d.open_url) window.open(d.open_url, '_blank'); },
-
-    // ตั้งค่า
-    clearHistory: function () {
-      if (!window.confirm('ล้างประวัติและสถิติการสอบทั้งหมด (ทั้งในเครื่องและใน Google Sheet)?')) return;
-      api('clearHistory').then(function () {
-        saveJSON(K_LOCAL, []);
-        toast('ล้างประวัติแล้ว ✅');
-        return refresh(true);
-      }).catch(function (err) { toast('⚠️ ' + err.message); });
-    },
-    clearData: function () {
-      if (!window.confirm('ล้างข้อมูลที่เก็บในเครื่อง? (ต้องต่ออินเทอร์เน็ตเพื่อโหลดใหม่)')) return;
-      data = null;
-      try { localStorage.removeItem(K_DATA); } catch (e) { /* ไม่เป็นไร */ }
-      render();
-    },
-    resetAll: function () {
-      if (!window.confirm('ลบลิงก์ PIN และข้อมูลในเครื่อง? (ผลสอบที่ยังไม่ได้ส่งจะยังเก็บไว้)')) return;
-      stopAll();
-      endSession();
-      [K_CFG, K_DATA, K_CHAT].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ไม่เป็นไร */ } });
-      cfg = Object.assign({}, DEFAULT_CFG);
-      data = null;
-      state.res = null;
-      state.view = 'home';
-      render();
-    },
-    install: function () {
-      const ev = state.installEvt;
-      if (!ev) return;
-      ev.prompt();
-      ev.userChoice.then(function () { state.installEvt = null; render(); });
-    },
-    hideInstall: function () {
-      try { localStorage.setItem(K_HIDE, '1'); } catch (e) { /* ไม่เป็นไร */ }
-      render();
-    }
-  };
-
-  /* =========== ผูกเหตุการณ์ =========== */
-  document.addEventListener('click', function (ev) {
-    const el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
-    if (!el || el.disabled) return;
-    const fn = ACTIONS[el.getAttribute('data-act')];
-    if (!fn) return;
-    try { fn(el.getAttribute('data-id'), el); }
-    catch (e) { toast('เกิดข้อผิดพลาด: ' + e.message); if (window.console) console.error(e); }
-  });
-
-  document.addEventListener('change', function (ev) {
-    const el = ev.target;
-    const key = el && el.getAttribute ? el.getAttribute('data-change') : null;
-    if (!key) return;
-    const val = el.type === 'checkbox' ? el.checked : el.value;
-    const id = el.getAttribute('data-id');
-    function num(v, lo, hi) { return Math.max(lo, Math.min(hi, parseInt(v, 10) || lo)); }
-    switch (key) {
-      case 'ann': cfg.annId = val; cfg.exTopics = []; saveCfg(); render(); break;
-      case 'chatTopic': cfg.chatTopic = val; saveCfg(); render(); break;
-      case 'genTopic': cfg.genTopic = val; saveCfg(); render(); break;
-      case 'listenTopic': state.listenTopic = val; render(); break;
-      case 'voice': cfg.voice = val; saveCfg(); restartChunk(); break;
-      case 'allVoices': cfg.allVoices = val; saveCfg(); render(); break;
-      case 'aiGeneral': cfg.aiGeneral = val; saveCfg(); break;
-      case 'autoSpeak': cfg.autoSpeak = val; saveCfg(); break;
-      case 'qaPause': cfg.qaPause = Number(val) || 5; saveCfg(); break;
-      case 'theme': cfg.theme = val; saveCfg(); render(); break;
-      case 'font': cfg.font = val; saveCfg(); render(); break;
-      case 'exCount': cfg.exCount = num(val, 1, 300); saveCfg(); render(); break;
-      case 'exMin': cfg.exMin = num(val, 1, 300); saveCfg(); render(); break;
-      case 'exSmart': cfg.exSmart = val; saveCfg(); break;
-      case 'sumPoints': cfg.sumPoints = Number(val) || 12; saveCfg(); render(); break;
-      case 'sumDetail': cfg.sumDetail = val; saveCfg(); render(); break;
-      case 'docPoints': { const d = docById(id); if (d) { d.sum_points = Number(val); saveData(); } break; }
-      case 'docDetail': { const d = docById(id); if (d) { d.sum_detail = val; saveData(); } break; }
-      default: break;
-    }
-  });
-
-  document.addEventListener('input', function (ev) {
-    const el = ev.target;
-    const key = el && el.getAttribute ? el.getAttribute('data-input') : null;
-    if (!key) return;
-    if (key === 'rate') setRate(el.value);
-    else if (key === 'pitch') setPitch(el.value);
-    else if (key === 'chatDraft') state.chatDraft = el.value;
-    else if (key === 'docQ') {
-      state.docQ = el.value;
-      const box = byId('docList');
-      if (box) box.innerHTML = docListHtml();
-    }
-  });
-
-  document.addEventListener('keydown', function (ev) {
-    const el = ev.target;
-    if (state.view === 'listen' && player.queue.length && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-      const tag = el && el.tagName ? el.tagName : '';
-      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && tag !== 'BUTTON') {
-        if (ev.key === ' ') { ev.preventDefault(); togglePlay(); return; }
-        if (ev.key === 'ArrowRight') { ev.preventDefault(); nextItem(); return; }
-        if (ev.key === 'ArrowLeft') { ev.preventDefault(); prevItem(); return; }
-      }
-    }
-    if (el && el.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
-      ev.preventDefault();
-      sendChat();
-    }
-  });
-
-  window.addEventListener('online', function () { state.online = true; renderHeader(); refresh(true); });
-  window.addEventListener('offline', function () { state.online = false; renderHeader(); });
-  window.addEventListener('beforeinstallprompt', function (ev) {
-    ev.preventDefault();
-    state.installEvt = ev;
-    if (state.view === 'home' && !isTyping()) render();
-  });
-  window.addEventListener('appinstalled', function () { state.installEvt = null; if (state.view === 'home') render(); });
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible' || !isReady()) return;
-    const age = Date.now() - new Date(data.savedAt || 0).getTime();
-    if (age > 10 * 60 * 1000) refresh(true);
-  });
-  if (hasTTS()) {
-    let lastN = -1;
-    const refreshVoices = function () {
-      const n = allVoicesList().length;
-      if (n !== lastN) {
-        const first = lastN === -1;
-        lastN = n;
-        if (!first && (state.view === 'listen' || state.view === 'settings') && !isTyping()) render();
-      }
-    };
-    try { window.speechSynthesis.onvoiceschanged = refreshVoices; } catch (e) { /* ไม่เป็นไร */ }
-    refreshVoices();
-    // บางเบราว์เซอร์บนคอมพิวเตอร์โหลดรายชื่อเสียงช้าหรือไม่แจ้งเหตุการณ์ จึงเช็กซ้ำช่วงแรก
-    [400, 1200, 3000, 6000].forEach(function (ms) { setTimeout(refreshVoices, ms); });
-  }
-  if (window.matchMedia) {
-    try {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (cfg.theme === 'auto') applyTheme(); });
-    } catch (e) { /* เบราว์เซอร์เก่า */ }
-  }
-
-  /* =========== เริ่มทำงาน =========== */
-  applyTheme();
-  makeAppleIcon();
-  render();
-  if (state.ses) startTimer();
-  if (isReady()) refresh(true);
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* ไม่มีไฟล์ sw.js ก็ใช้งานได้ปกติ */ });
-    });
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (hadController) toast('มีแอปเวอร์ชันใหม่ ปิดแล้วเปิดแอปอีกครั้งเพื่อใช้ตัวล่าสุด');
-    });
-  }
+    },{passive:true});
+  }catch(e){ console.error(e); }
+  checkVersion();
+  gs('getLogo',[], u=>{ if(u) setLogo(u); });
+  gs('getAppUrl',[], u=>{ APP_URL=u||''; });
+  loadStats();
 })();
 </script>
 </body>
