@@ -92,7 +92,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false, inst: null };
+let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false, inst: null, qdoc: '', qf: {} };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
 
@@ -126,6 +126,7 @@ function render() {
   $('#main').innerHTML = h; $('#main').className = S.tab === 'read' ? 'wide' : '';
   if (S.q && !S.q.end && S.q.limit && S.tab === 'quiz') tick();
   if (S.tab === 'read') mark(false);
+  if (S.tab === 'quiz' && !S.q) short();
   if (S.tab === 'chat' && S.chat.length) window.scrollTo(0, document.body.scrollHeight);
 }
 
@@ -146,7 +147,7 @@ function doc(x) {
   return `<div class="doc"><b>${esc(x.title)}</b> <span class="tag ${done ? 'ok' : ''}">${esc(x.status || 'รอประมวลผล')}</span>
   ${x.status === 'ผิดพลาด' ? `<br><small>${esc(x.note)}</small>` : ''}
   <div class="row">${x.open_url ? `<a href="${esc(x.open_url)}" target="_blank" rel="noopener">เปิดไฟล์</a>` : ''}
-  <button class="ghost" onclick="proc('${x.id}')">🤖 ${done ? 'สรุปใหม่' : 'ประมวลผล'}</button>
+  <button class="ghost" onclick="proc('${x.id}')">🤖 ${done ? 'สรุปใหม่' : 'ประมวลผล'}</button>${done ? `<button class="ghost" onclick="genDoc('${x.id}')">✨ ออกข้อสอบจากเอกสารนี้</button>` : ''}
   ${ss.length || fid(x) ? `<button class="ghost" onclick="openRd('${x.id}')">📖 อ่านคู่ต้นฉบับ / ฟังสรุป</button>` : ''}</div>
   ${ss.length ? `<ol class="sum">${ss.map(s => `<li>${esc(s.text)}</li>`).join('')}</ol>` : ''}</div>`;
 }
@@ -171,7 +172,7 @@ function openRd(id) {
   S.tab = 'read'; render(); window.scrollTo(0, 0);
 }
 function closeRd() { stopAudio(); go('home'); }
-function quizTopic() { const x = S.d.documents.find(d => String(d.id) === R.doc); stopAudio(); S.sel = new Set([String(x.topic_id)]); go('quiz'); }
+function quizTopic() { const x = S.d.documents.find(d => String(d.id) === R.doc); stopAudio(); S.sel = new Set([String(x.topic_id)]); S.qdoc = S.d.questions.some(q => String(q.doc_id) === R.doc) ? R.doc : ''; go('quiz'); }
 function mark(scroll = true) {
   const n = rlist().length;
   document.querySelectorAll('.pt').forEach((e, i) => e.classList.toggle('cur', i === R.i));
@@ -225,20 +226,50 @@ async function run(msg, fn, ok) {
 }
 const scan = () => run('กำลังหาไฟล์ใหม่…', () => api('scanFolder'), r => `พบไฟล์ใหม่ ${r.added} ไฟล์`);
 const proc = id => run('กำลังประมวลผลเอกสาร (อาจใช้เวลาหลายสิบวินาที)…', () => api('processDoc', { id }), 'ประมวลผลเสร็จแล้ว');
-const gen = t => run('AI กำลังออกข้อสอบ…', () => api('genQuestions', { topic_id: t, count: 10, difficulty: 'กลาง' }), r => `เพิ่มข้อสอบ ${r.questions.length} ข้อ` + (r.short ? ` (ได้น้อยกว่าที่ขอ ${r.short} ข้อ)` : ''));
+const gen = t => genQ({ topic_id: t, count: 10, difficulty: 'กลาง' });
+const genDoc = id => genQ({ doc_id: id, count: 10, difficulty: 'กลาง' });
 
 /* ---------- ข้อสอบ ---------- */
-const pool = () => S.d.questions.filter(x => !S.sel.size || S.sel.has(String(x.topic_id)));
+const pool = () => S.d.questions.filter(x => S.qdoc ? String(x.doc_id) === S.qdoc : (!S.sel.size || S.sel.has(String(x.topic_id))));
+const keep = () => { if ($('#qm')) S.qf = { m: $('#qm').value, n: $('#qn').value, t: $('#qt').value, w: $('#qw').checked }; };
+const tname = id => (S.d.topics.find(t => String(t.id) === String(id)) || {}).name || '';
+const readyDocs = () => S.d.documents.filter(d => d.status === 'ประมวลผลแล้ว' && d.topic_id);
 function vQuiz() {
   if (S.q) return S.q.end ? vRes() : vQ();
-  const st = S.d.settings, n = pool().length;
-  return `<div class="card"><h2>เลือกวิธีทำข้อสอบ</h2><p class="mut">${S.sel.size ? 'เลือกไว้ ' + S.sel.size + ' หัวข้อ' : 'ทุกหัวข้อ'} · มีข้อสอบ ${n} ข้อ</p>
-  <label for="qm">โหมด</label><select id="qm"><option>ฝึกทำ</option><option>จำลองสอบ</option></select>
-  <label for="qn">จำนวนข้อ</label><input id="qn" type="number" min="1" value="${Math.min(n, +st.exam_default_count || 50) || 10}">
-  <label for="qt">เวลา (นาที) ใช้เฉพาะจำลองสอบ</label><input id="qt" type="number" min="1" value="${+st.exam_default_minutes || 60}">
-  <label class="chk"><input id="qw" type="checkbox"> เฉพาะข้อที่เคยตอบผิด</label>
-  <div class="row"><button onclick="startQ()" ${n ? '' : 'disabled'}>เริ่มทำข้อสอบ</button></div>
-  ${n ? '' : '<p class="mut">ยังไม่มีข้อสอบ ไปหน้าหัวข้อแล้วกด "ให้ AI ออกข้อสอบ" หรือเพิ่มในชีต "คลังข้อสอบ"</p>'}</div>`;
+  const st = S.d.settings, f = S.qf, n = pool().length, docs = readyDocs();
+  const cnt = id => S.d.questions.filter(x => String(x.doc_id) === String(id)).length;
+  const gv = S.qdoc ? 'd:' + S.qdoc : (S.sel.size === 1 ? 't:' + [...S.sel][0] : '');
+  return `<div class="card"><h2>เลือกวิธีทำข้อสอบ</h2>
+  <label for="qd">ขอบเขตข้อสอบ</label><select id="qd" onchange="keep();S.qdoc=this.value;render()"><option value="">ตามหัวข้อที่ติ๊กไว้ ${S.sel.size ? '(' + S.sel.size + ' หัวข้อ)' : '(ทุกหัวข้อ)'}</option>${docs.map(d => `<option value="${esc(d.id)}" ${S.qdoc === String(d.id) ? 'selected' : ''}>${esc(tname(d.topic_id))} › ${esc(d.title)} (${cnt(d.id)} ข้อ)</option>`).join('')}</select>
+  <p class="mut">มีข้อสอบในขอบเขตนี้ ${n} ข้อ</p>
+  <label for="qm">โหมด</label><select id="qm"><option ${f.m === 'จำลองสอบ' ? '' : 'selected'}>ฝึกทำ</option><option ${f.m === 'จำลองสอบ' ? 'selected' : ''}>จำลองสอบ</option></select>
+  <label for="qn">จำนวนข้อ</label><input id="qn" type="number" min="1" oninput="short()" value="${f.n || Math.min(n, +st.exam_default_count || 50) || 10}">
+  <div id="qs"></div>
+  <label for="qt">เวลา (นาที) ใช้เฉพาะจำลองสอบ</label><input id="qt" type="number" min="1" value="${f.t || +st.exam_default_minutes || 60}">
+  <label class="chk"><input id="qw" type="checkbox" ${f.w ? 'checked' : ''}> เฉพาะข้อที่เคยตอบผิด</label>
+  <div class="row"><button onclick="startQ()" ${n ? '' : 'disabled'}>เริ่มทำข้อสอบ</button></div></div>
+  <div class="card"><h3>✨ ให้ AI ออกข้อสอบเพิ่ม</h3>
+  <label for="gt">ออกจาก</label><select id="gt">${S.d.topics.map(t => `<option value="t:${esc(t.id)}" ${gv === 't:' + t.id ? 'selected' : ''}>หัวข้อ: ${esc(t.name)}</option>`).join('')}${docs.map(d => `<option value="d:${esc(d.id)}" ${gv === 'd:' + d.id ? 'selected' : ''}>เอกสาร: ${esc(d.title)}</option>`).join('')}</select>
+  <div class="row"><select id="gc" style="width:auto" aria-label="จำนวนข้อ">${[5, 10, 20].map(c => `<option ${c === 10 ? 'selected' : ''}>${c}</option>`).join('')}</select> ข้อ
+  <select id="gd" style="width:auto" aria-label="ระดับ">${['ง่าย', 'กลาง', 'ยาก'].map(c => `<option ${c === 'กลาง' ? 'selected' : ''}>${c}</option>`).join('')}</select>
+  <button onclick="genForm()">ออกข้อสอบ</button></div>
+  <p class="mut">ออกได้เฉพาะจากเอกสารที่ประมวลผลแล้ว ใช้เวลาราว 20-60 วินาที ควรอ่านทวนเลขมาตราและตัวเลขในข้อที่ AI ออก ข้อสอบเก่าที่ไม่ได้ผูกเอกสารจะไม่ขึ้นในโหมดเอกสารเดียว (ใช้เมนู 🔗 จับคู่ในชีต)</p></div>`;
+}
+function short() {
+  const el = $('#qs'); if (!el) return;
+  const k = (+$('#qn').value || 0) - pool().length;
+  el.innerHTML = k > 0 ? `<p class="badt">ข้อสอบมีแค่ ${pool().length} ข้อ ขาดอีก ${k} ข้อ</p><button class="ghost" onclick="genMore(${Math.min(k, 20)})">✨ ให้ AI ออกเพิ่มอีก ${Math.min(k, 20)} ข้อ</button>` : '';
+}
+function genMore(k) {
+  const o = S.qdoc ? { doc_id: S.qdoc } : (S.sel.size === 1 ? { topic_id: [...S.sel][0] } : null);
+  if (!o) return toast('เลือกเอกสารเดียว หรือติ๊กหัวข้อเดียวก่อน หรือใช้กล่อง "ให้ AI ออกข้อสอบเพิ่ม" ด้านล่าง');
+  genQ({ ...o, count: k, difficulty: 'กลาง' });
+}
+function genForm() { const [t, id] = $('#gt').value.split(':'); genQ({ [t === 'd' ? 'doc_id' : 'topic_id']: id, count: +$('#gc').value, difficulty: $('#gd').value }); }
+async function genQ(o) {
+  keep(); S.busy = 'AI กำลังออกข้อสอบ (ราว 20-60 วินาที ยิ่งขอมากยิ่งนาน)…'; render();
+  try { const r = await api('genQuestions', o); toast(`เพิ่มข้อสอบ ${r.questions.length} ข้อ` + (r.short ? ` (ได้น้อยกว่าที่ขอ ${r.short} ข้อ)` : '')); } catch (e) { toast(e.message); }
+  await load();
 }
 function startQ() {
   let p = pool(); if ($('#qw').checked) p = p.filter(x => +x.wrongs > 0);
