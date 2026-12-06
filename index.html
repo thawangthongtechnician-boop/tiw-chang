@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ติวหัวหน้าฝ่ายช่าง</title>
+<meta name="theme-color" content="#14213d">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--tx:#14213d;--mut:#5d667a;--pri:#1f4fd8;--on:#fff;--mark:#f2c230;--ok:#157a3d;--bad:#b42318;--bd:#d5dae4;--okbg:#e3f5ea;--badbg:#fde8e6}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1524;--card:#18203a;--tx:#e9edf8;--mut:#9aa4bf;--pri:#8aa8ff;--on:#0f1524;--mark:#f2c230;--ok:#5fd98c;--bad:#ff8a80;--bd:#2b3556;--okbg:#14301f;--badbg:#3a1a1a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 Sarabun,system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 calc(76px + env(safe-area-inset-bottom,0px))}
+header{background:#14213d;color:#fff;padding:14px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:1.2rem;max-width:720px;margin:auto}
+main{max-width:720px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:0 0 12px}
+.card.sel{border-left:6px solid var(--mark)}
+h2,h3{margin:.2em 0 .5em}
+.mut,small{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:44px}
+button.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+label{display:block;margin:10px 0 4px;font-weight:600}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{width:100%;padding:9px 10px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+.top{display:flex;gap:10px;align-items:center;font-weight:400;margin:0}
+.top b{flex:1}
+details summary{cursor:pointer;color:var(--pri);font-weight:600;padding:8px 0}
+.doc{border-top:1px dashed var(--bd);padding:10px 0}
+.tag{font-size:.8rem;padding:1px 8px;border-radius:99px;background:var(--bd)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.sum{padding-left:1.3em;margin:.4em 0}.sum li{margin:.35em 0}
+a{color:var(--pri)}
+.qt{font-size:1.08rem;font-weight:600;margin:.2em 0 .8em}
+.opt{display:flex;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);margin:7px 0;font-weight:400;align-items:flex-start}
+.opt.pick{border-color:var(--pri);background:var(--bg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.exp{background:var(--bg);border-radius:8px;padding:10px;margin-top:10px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.center{text-align:center}.big{font-size:3rem;font-weight:700;line-height:1.2}
+.okt{color:var(--ok)}.badt{color:var(--bad)}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;max-width:92%}
+.msg.user{background:var(--pri);color:var(--on);margin-left:auto}
+.msg.model{background:var(--card);border:1px solid var(--bd)}
+.msg small{display:block;margin-top:6px}
+textarea{resize:vertical}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;font-size:.78rem;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:0;min-height:58px;border-top:3px solid transparent}
+nav button span{font-size:1.3rem;line-height:1.3}
+nav button.on{color:var(--pri);border-top-color:var(--mark)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:696px;margin:auto;background:#14213d;color:#fff;padding:10px 14px;border-radius:8px;z-index:9;border:1px solid var(--mark)}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">ติวหัวหน้าฝ่ายช่าง</h1></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="toast" hidden role="status"></div>
+<script>
+// ใส่ URL ของ Web App (ลงท้ายด้วย /exec) ตรงนี้ หรือกรอกในหน้า ⚙️ ตั้งค่าก็ได้
+const API_DEFAULT = '';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^- /gm, '• ').replace(/\n/g, '<br>');
+const L = ['ก','ข','ค','ง'], K = ['a','b','c','d'];
+const rid = () => Math.random().toString(36).slice(2, 10);
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false };
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
+
+// ใช้ POST แบบ text/plain ทุกคำสั่ง: ไม่ติด CORS preflight และ PIN ไม่ไปอยู่ใน URL
+async function api(action, p = {}) {
+  if (!S.url) throw Error('ยังไม่ได้ใส่ URL ของ Web App ที่หน้า ⚙️ ตั้งค่า');
+  const r = await fetch(S.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...p, action, pin: S.pin }) });
+  let j;
+  try { j = await r.json(); } catch (e) { throw Error('หลังบ้านตอบกลับผิดรูปแบบ ตรวจว่า Deploy เป็น "ทุกคน" และใช้ URL ที่ลงท้าย /exec'); }
+  if (j.note) toast(j.note);
+  if (!j.ok) { const e = Error(j.error); e.code = j.code; throw e; }
+  return j.data;
+}
+
+async function load() {
+  S.busy = 'กำลังโหลดข้อมูล…'; render();
+  try { S.d = await api('bootstrap'); }
+  catch (e) { S.d = null; toast(e.message); if (['AUTH', 'NO_PIN', 'LOCKED'].includes(e.code) || !S.url) S.tab = 'set'; }
+  S.busy = ''; render();
+}
+
+const NAV = [['home','📚','หัวข้อ'],['quiz','📝','ข้อสอบ'],['chat','💬','ถาม AI'],['stat','📊','สถิติ'],['set','⚙️','ตั้งค่า']];
+function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+
+function render() {
+  $('#nav').innerHTML = NAV.map(([k, i, t]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
+  $('#ttl').textContent = (S.d && S.d.settings.app_name) || 'ติวหัวหน้าฝ่ายช่าง';
+  let h = S.busy ? `<p class="mut">${esc(S.busy)}</p>` : '';
+  if (!S.d && S.tab !== 'set') h += `<div class="card"><p>ยังเชื่อมต่อหลังบ้านไม่ได้</p><button onclick="go('set')">ไปหน้าตั้งค่า</button></div>`;
+  else h += ({ home: vHome, quiz: vQuiz, chat: vChat, stat: vStat, set: vSet })[S.tab]();
+  $('#main').innerHTML = h;
+  if (S.q && !S.q.end && S.q.limit && S.tab === 'quiz') tick();
+  if (S.tab === 'chat' && S.chat.length) window.scrollTo(0, document.body.scrollHeight);
+}
+
+/* ---------- หัวข้อ / เอกสาร ---------- */
+function vHome() {
+  const d = S.d;
+  return `<div class="row"><button onclick="scan()">🔍 หาไฟล์ใหม่ในโฟลเดอร์</button><button class="ghost" onclick="load()">🔄 รีเฟรช</button></div>
+  <p class="mut">ติ๊กเลือกหัวข้อที่จะใช้ทำข้อสอบและถาม AI (ไม่ติ๊กเลย = ทุกหัวข้อ)</p>` +
+  (d.topics.map(t => {
+    const id = String(t.id), docs = d.documents.filter(x => String(x.topic_id) === id), nq = d.questions.filter(x => String(x.topic_id) === id).length;
+    return `<div class="card ${S.sel.has(id) ? 'sel' : ''}"><label class="top"><input type="checkbox" ${S.sel.has(id) ? 'checked' : ''} onchange="pick('${id}',this.checked)"><b>${esc(t.name)}</b><span class="mut">${docs.length} เอกสาร · ${nq} ข้อ</span></label>
+    <details><summary>เอกสารและสรุป</summary>${docs.map(doc).join('') || '<p class="mut">ยังไม่มีเอกสาร วางไฟล์ในโฟลเดอร์หัวข้อนี้ใน Drive แล้วกด "หาไฟล์ใหม่"</p>'}
+    <div class="row"><button class="ghost" onclick="gen('${id}')">✨ ให้ AI ออกข้อสอบ 10 ข้อ</button></div></details></div>`;
+  }).join('') || '<div class="card">ยังไม่มีหัวข้อ เพิ่มในชีต "หัวข้อ" แล้วกดรีเฟรช</div>');
+}
+function doc(x) {
+  const ss = S.d.summaries.filter(s => String(s.doc_id) === String(x.id)), done = x.status === 'ประมวลผลแล้ว';
+  return `<div class="doc"><b>${esc(x.title)}</b> <span class="tag ${done ? 'ok' : ''}">${esc(x.status || 'รอประมวลผล')}</span>
+  ${x.status === 'ผิดพลาด' ? `<br><small>${esc(x.note)}</small>` : ''}
+  <div class="row">${x.open_url ? `<a href="${esc(x.open_url)}" target="_blank" rel="noopener">เปิดไฟล์</a>` : ''}
+  <button class="ghost" onclick="proc('${x.id}')">🤖 ${done ? 'สรุปใหม่' : 'ประมวลผล'}</button>
+  ${ss.length ? `<button class="ghost" onclick="say('${x.id}')">🔊 ฟังสรุป</button><button class="ghost" onclick="speechSynthesis.cancel()">⏹</button>` : ''}</div>
+  ${ss.length ? `<ol class="sum">${ss.map(s => `<li>${esc(s.text)}</li>`).join('')}</ol>` : ''}</div>`;
+}
+function pick(id, on) { on ? S.sel.add(id) : S.sel.delete(id); render(); }
+function say(id) {
+  if (!('speechSynthesis' in window)) return toast('เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง');
+  speechSynthesis.cancel();
+  S.d.summaries.filter(s => String(s.doc_id) === String(id)).forEach(s => { const u = new SpeechSynthesisUtterance(s.text); u.lang = 'th-TH'; u.rate = .95; speechSynthesis.speak(u); });
+}
+async function run(msg, fn, ok) {
+  S.busy = msg; render();
+  try { const r = await fn(); toast(typeof ok === 'function' ? ok(r) : ok); } catch (e) { toast(e.message); }
+  await load();
+}
+const scan = () => run('กำลังหาไฟล์ใหม่…', () => api('scanFolder'), r => `พบไฟล์ใหม่ ${r.added} ไฟล์`);
+const proc = id => run('กำลังประมวลผลเอกสาร (อาจใช้เวลาหลายสิบวินาที)…', () => api('processDoc', { id }), 'ประมวลผลเสร็จแล้ว');
+const gen = t => run('AI กำลังออกข้อสอบ…', () => api('genQuestions', { topic_id: t, count: 10, difficulty: 'กลาง' }), r => `เพิ่มข้อสอบ ${r.questions.length} ข้อ` + (r.short ? ` (ได้น้อยกว่าที่ขอ ${r.short} ข้อ)` : ''));
+
+/* ---------- ข้อสอบ ---------- */
+const pool = () => S.d.questions.filter(x => !S.sel.size || S.sel.has(String(x.topic_id)));
+function vQuiz() {
+  if (S.q) return S.q.end ? vRes() : vQ();
+  const st = S.d.settings, n = pool().length;
+  return `<div class="card"><h2>เลือกวิธีทำข้อสอบ</h2><p class="mut">${S.sel.size ? 'เลือกไว้ ' + S.sel.size + ' หัวข้อ' : 'ทุกหัวข้อ'} · มีข้อสอบ ${n} ข้อ</p>
+  <label for="qm">โหมด</label><select id="qm"><option>ฝึกทำ</option><option>จำลองสอบ</option></select>
+  <label for="qn">จำนวนข้อ</label><input id="qn" type="number" min="1" value="${Math.min(n, +st.exam_default_count || 50) || 10}">
+  <label for="qt">เวลา (นาที) ใช้เฉพาะจำลองสอบ</label><input id="qt" type="number" min="1" value="${+st.exam_default_minutes || 60}">
+  <label class="chk"><input id="qw" type="checkbox"> เฉพาะข้อที่เคยตอบผิด</label>
+  <div class="row"><button onclick="startQ()" ${n ? '' : 'disabled'}>เริ่มทำข้อสอบ</button></div>
+  ${n ? '' : '<p class="mut">ยังไม่มีข้อสอบ ไปหน้าหัวข้อแล้วกด "ให้ AI ออกข้อสอบ" หรือเพิ่มในชีต "คลังข้อสอบ"</p>'}</div>`;
+}
+function startQ() {
+  let p = pool(); if ($('#qw').checked) p = p.filter(x => +x.wrongs > 0);
+  if (!p.length) return toast('ไม่มีข้อสอบตามเงื่อนไขนี้');
+  const mode = $('#qm').value, n = Math.max(1, +$('#qn').value || 10), min = Math.max(1, +$('#qt').value || 60);
+  S.q = { mode, list: shuf(p).slice(0, n), i: 0, ans: {}, end: false, t0: Date.now(), limit: mode === 'จำลองสอบ' ? min * 60 : 0 };
+  if (S.q.limit) S.q.tm = setInterval(tick, 1000);
+  render(); window.scrollTo(0, 0);
+}
+function tick() {
+  const q = S.q; if (!q || q.end || !q.limit) return;
+  const left = q.limit - Math.floor((Date.now() - q.t0) / 1000), el = $('#tm');
+  if (left <= 0) { toast('หมดเวลา ระบบส่งคำตอบให้แล้ว'); return finish(true); }
+  if (el) el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
+function vQ() {
+  const q = S.q, x = q.list[q.i], a = q.ans[x.id], prac = q.mode === 'ฝึกทำ', show = prac && a;
+  const opts = K.map((k, j) => {
+    let c = ''; if (show) { if (L[j] === String(x.answer)) c = 'ok'; else if (L[j] === a) c = 'bad'; } else if (a === L[j]) c = 'pick';
+    return `<button class="opt ${c}" ${show ? 'disabled' : ''} onclick="ans('${L[j]}')"><b>${L[j]}.</b><span>${esc(x[k])}</span></button>`;
+  }).join('');
+  return `<div class="bar"><span>ข้อ ${q.i + 1} / ${q.list.length}</span><span id="tm"></span><button class="ghost" onclick="quit()">ออก</button></div>
+  <div class="card"><p class="qt">${esc(x.question)}</p>${opts}
+  ${show ? `<div class="exp"><b class="${a === x.answer ? 'okt' : 'badt'}">${a === x.answer ? '✅ ถูกต้อง' : '❌ เฉลยคือข้อ ' + esc(x.answer)}</b><p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small></div>` : ''}</div>
+  <div class="row"><button class="ghost" onclick="nav(-1)" ${q.i ? '' : 'disabled'}>◀ ก่อนหน้า</button>
+  ${q.i < q.list.length - 1 ? `<button onclick="nav(1)">ถัดไป ▶</button>` : ''}<button onclick="finish()">ส่งคำตอบ</button></div>
+  <p class="mut">ตอบแล้ว ${Object.keys(q.ans).length} จาก ${q.list.length} ข้อ</p>`;
+}
+function ans(l) { const q = S.q; q.ans[q.list[q.i].id] = l; render(); }
+function nav(d) { S.q.i += d; render(); window.scrollTo(0, 0); }
+function quit() { if (confirm('ออกจากข้อสอบ? ผลรอบนี้จะไม่ถูกบันทึก')) { clearInterval(S.q.tm); S.q = null; render(); } }
+async function finish(auto) {
+  const q = S.q; if (!q || q.end) return;
+  const un = q.list.length - Object.keys(q.ans).length;
+  if (!auto && un && !confirm('ยังไม่ได้ตอบ ' + un + ' ข้อ ส่งเลยไหม?')) return;
+  clearInterval(q.tm); q.end = true; q.used = Math.round((Date.now() - q.t0) / 1000);
+  q.res = q.list.map(x => ({ qid: x.id, chosen: q.ans[x.id] || '', correct: q.ans[x.id] === String(x.answer) }));
+  render(); window.scrollTo(0, 0);
+  try {
+    await api('saveAttempts', { attempts: [{ id: 'W' + Date.now().toString(36) + rid().slice(0, 3), date: new Date().toISOString(), mode: q.mode, topic_ids: [...new Set(q.list.map(x => x.topic_id))], time_used: q.used, time_limit: q.limit ? q.limit / 60 : '', answers: q.res }] });
+    toast('บันทึกผลแล้ว'); S.d = await api('bootstrap');
+  } catch (e) { toast('บันทึกผลไม่สำเร็จ: ' + e.message); }
+}
+function vRes() {
+  const q = S.q, n = q.res.length, c = q.res.filter(r => r.correct).length, pc = Math.round(c * 1000 / n) / 10, pass = pc >= (+S.d.settings.pass_percent || 60);
+  const wr = q.list.filter((x, i) => !q.res[i].correct);
+  return `<div class="card center"><h2>${pass ? 'ผ่านเกณฑ์' : 'ยังไม่ผ่านเกณฑ์'}</h2><div class="big ${pass ? 'okt' : 'badt'}">${pc}%</div>
+  <p>ถูก ${c} จาก ${n} ข้อ · ใช้เวลา ${Math.floor(q.used / 60)} นาที ${q.used % 60} วินาที</p><button onclick="S.q=null;render()">กลับไปหน้าเลือกข้อสอบ</button></div>` +
+  (wr.length ? '<h3>ข้อที่ผิดหรือยังไม่ได้ตอบ</h3>' : '') +
+  wr.map(x => `<div class="card"><p class="qt">${esc(x.question)}</p><p>คุณตอบ: ${esc(q.ans[x.id] || 'ไม่ได้ตอบ')} · <b class="okt">เฉลย: ${esc(x.answer)}. ${esc(x[K[L.indexOf(String(x.answer))]])}</b></p>
+  <p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small><div class="row"><button class="ghost" onclick="flag('${x.id}')">🚩 แจ้งว่าข้อนี้ผิด</button></div></div>`).join('');
+}
+async function flag(id) {
+  const reason = prompt('ข้อนี้ผิดตรงไหน? (พิมพ์สั้น ๆ)'); if (reason === null) return;
+  try { await api('flagQuestion', { id, reason }); toast('แจ้งแล้ว ข้อนี้จะถูกซ่อนจากการสอบครั้งต่อไป'); } catch (e) { toast(e.message); }
+}
+
+/* ---------- ถาม AI ---------- */
+function vChat() {
+  return `<div>${S.chat.map(m => `<div class="msg ${m.role}">${m.role === 'user' ? esc(m.text) : md(m.text)}${m.src && m.src.length ? `<small>ที่มา: ${esc(m.src.join(', '))}</small>` : ''}</div>`).join('') || '<p class="mut">ถามเรื่องในเอกสารที่ประมวลผลแล้วได้เลย</p>'}${S.ai ? '<div class="msg model mut">กำลังค้นเอกสารและคิดคำตอบ…</div>' : ''}</div>
+  <div class="card"><div class="row"><select id="cl" style="width:auto">${['สั้น', 'ปกติ', 'ละเอียด'].map(o => `<option ${S.cl === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+  <label class="chk" style="margin:0"><input id="cg" type="checkbox" ${S.cg ? 'checked' : ''}> ใช้ความรู้ทั่วไปได้ถ้าเอกสารไม่มี</label></div>
+  <textarea id="ci" rows="3" aria-label="คำถาม" placeholder="พิมพ์คำถามที่นี่"></textarea>
+  <div class="row"><button onclick="ask()" ${S.ai ? 'disabled' : ''}>ส่งคำถาม</button><button class="ghost" onclick="S.chat=[];S.cid='${rid()}';render()">เริ่มบทสนทนาใหม่</button></div></div>`;
+}
+async function ask() {
+  const q = $('#ci').value.trim(); if (!q || S.ai) return;
+  S.cl = $('#cl').value; S.cg = $('#cg').checked;
+  const history = S.chat.filter(m => !m.err).map(m => ({ role: m.role, text: m.text }));
+  S.chat.push({ role: 'user', text: q }); S.ai = true; render();
+  try { const r = await api('chat', { question: q, topic_ids: [...S.sel], length: S.cl, allowGeneral: S.cg, history, cid: S.cid }); S.chat.push({ role: 'model', text: r.answer, src: r.sources }); }
+  catch (e) { S.chat.push({ role: 'model', text: '⚠️ ' + e.message, err: true }); }
+  S.ai = false; render();
+}
+
+/* ---------- สถิติ / ตั้งค่า ---------- */
+function vStat() {
+  const h = S.d.history.slice().reverse(), pass = +S.d.settings.pass_percent || 60;
+  const avg = h.length ? Math.round(h.reduce((s, x) => s + (+x.score || 0), 0) / h.length * 10) / 10 : 0;
+  const weak = S.d.questions.filter(x => +x.wrongs > 0).sort((a, b) => b.wrongs - a.wrongs).slice(0, 5);
+  return `<div class="card"><h2>ทำไปแล้ว ${h.length} ครั้ง · เฉลี่ย ${avg}%</h2></div>` +
+  (weak.length ? `<div class="card"><h3>ข้อที่พลาดบ่อย</h3>${weak.map(x => `<p>${esc(String(x.question).slice(0, 100))} <span class="tag">ผิด ${x.wrongs} จาก ${x.attempts} ครั้ง</span></p>`).join('')}</div>` : '') +
+  `<div class="card"><h3>ประวัติล่าสุด</h3>${h.slice(0, 20).map(x => `<div class="hrow"><span>${new Date(x.date).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(x.mode)}</span><b class="${+x.score >= pass ? 'okt' : 'badt'}">${x.score}% (${x.correct}/${x.total})</b></div>`).join('') || '<p class="mut">ยังไม่มีประวัติ เริ่มทำข้อสอบได้เลย</p>'}
+  ${h.length ? '<div class="row"><button class="ghost" onclick="clr()">ล้างประวัติทั้งหมด</button></div>' : ''}</div>`;
+}
+async function clr() { if (!confirm('ล้างประวัติและสถิติข้อสอบทั้งหมด? ย้อนกลับไม่ได้')) return; try { await api('clearHistory'); toast('ล้างประวัติแล้ว'); } catch (e) { toast(e.message); } load(); }
+function vSet() {
+  const a = S.d && S.d.ai;
+  return `<div class="card"><h2>เชื่อมต่อหลังบ้าน</h2>
+  <label for="su">URL ของ Web App (ลงท้าย /exec)</label><input id="su" type="text" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="sp">PIN</label><input id="sp" type="password" inputmode="numeric" autocomplete="current-password" value="${esc(S.pin)}">
+  <div class="row"><button onclick="saveSet()">บันทึกและเชื่อมต่อ</button></div></div>` +
+  (a ? `<div class="card"><h3>AI</h3><p>คีย์ Gemini: ${a.keys.length ? a.keys.map(k => `${esc(k.name)} (${k.status === 'ok' ? 'ใช้ได้' : k.status === 'quota' ? 'โควตาหมด' : 'ใช้ไม่ได้'})`).join(', ') : 'ยังไม่มี เพิ่มที่เมนู 📘 ติวช่าง ในชีต'}</p>
+  <p class="mut">รุ่นล่าสุด: ${esc(a.model || '-')} · หลังบ้านเวอร์ชัน ${esc(S.d.version)}</p><div class="row"><button class="ghost" onclick="chk()">🧪 ตรวจ AI</button></div></div>` : '');
+}
+function saveSet() { S.url = $('#su').value.trim(); S.pin = $('#sp').value.trim(); store.set('url', S.url); store.set('pin', S.pin); S.tab = 'home'; load(); }
+async function chk() { S.busy = 'กำลังตรวจ AI…'; render(); try { const r = await api('aiCheck'); toast(r.used ? 'AI พร้อมใช้งาน รุ่น ' + r.used : 'ไม่มีคีย์ที่ใช้ได้'); } catch (e) { toast(e.message); } S.busy = ''; load(); }
+
+render();
+if (S.url && S.pin) load(); else { S.tab = 'set'; render(); }
+</script>
+</body>
+</html>
