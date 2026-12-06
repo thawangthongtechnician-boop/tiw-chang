@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ติวหัวหน้าฝ่ายช่าง</title>
 <meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ติวช่าง">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef1f5;--card:#fff;--tx:#14213d;--mut:#5d667a;--pri:#1f4fd8;--on:#fff;--mark:#f2c230;--ok:#157a3d;--bad:#b42318;--bd:#d5dae4;--okbg:#e3f5ea;--badbg:#fde8e6}
@@ -76,7 +82,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false };
+let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false, inst: null };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
 
@@ -252,9 +258,15 @@ function vSet() {
   <label for="su">URL ของ Web App (ลงท้าย /exec)</label><input id="su" type="text" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/.../exec">
   <label for="sp">PIN</label><input id="sp" type="password" inputmode="numeric" autocomplete="current-password" value="${esc(S.pin)}">
   <div class="row"><button onclick="saveSet()">บันทึกและเชื่อมต่อ</button></div></div>` +
+  `<div class="card"><h3>ติดตั้งเป็นแอพ</h3>${S.inst ? '<div class="row"><button onclick="installApp()">⬇️ ติดตั้งแอพนี้</button></div>' : ''}
+  <p class="mut">คอมพิวเตอร์ (Chrome/Edge): กดไอคอนติดตั้งที่ช่อง URL<br>Android (Chrome): เมนู ⋮ > ติดตั้งแอป หรือ เพิ่มลงหน้าจอหลัก<br>iPad/iPhone (Safari): ปุ่มแชร์ > เพิ่มไปยังหน้าจอโฮม</p></div>` +
   (a ? `<div class="card"><h3>AI</h3><p>คีย์ Gemini: ${a.keys.length ? a.keys.map(k => `${esc(k.name)} (${k.status === 'ok' ? 'ใช้ได้' : k.status === 'quota' ? 'โควตาหมด' : 'ใช้ไม่ได้'})`).join(', ') : 'ยังไม่มี เพิ่มที่เมนู 📘 ติวช่าง ในชีต'}</p>
   <p class="mut">รุ่นล่าสุด: ${esc(a.model || '-')} · หลังบ้านเวอร์ชัน ${esc(S.d.version)}</p><div class="row"><button class="ghost" onclick="chk()">🧪 ตรวจ AI</button></div></div>` : '');
 }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.inst = e; if (S.tab === 'set') render(); });
+window.addEventListener('appinstalled', () => { S.inst = null; toast('ติดตั้งแอพแล้ว'); render(); });
+async function installApp() { if (!S.inst) return; S.inst.prompt(); await S.inst.userChoice; S.inst = null; render(); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 function saveSet() { S.url = $('#su').value.trim(); S.pin = $('#sp').value.trim(); store.set('url', S.url); store.set('pin', S.pin); S.tab = 'home'; load(); }
 async function chk() { S.busy = 'กำลังตรวจ AI…'; render(); try { const r = await api('aiCheck'); toast(r.used ? 'AI พร้อมใช้งาน รุ่น ' + r.used : 'ไม่มีคีย์ที่ใช้ได้'); } catch (e) { toast(e.message); } S.busy = ''; load(); }
 
