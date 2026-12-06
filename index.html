@@ -63,6 +63,16 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;font-size:.78
 nav button span{font-size:1.3rem;line-height:1.3}
 nav button.on{color:var(--pri);border-top-color:var(--mark)}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:696px;margin:auto;background:#14213d;color:#fff;padding:10px 14px;border-radius:8px;z-index:9;border:1px solid var(--mark)}
+main.wide{max-width:1100px}
+.rd{display:grid;gap:12px}
+.rd iframe{width:100%;height:46vh;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+@media(min-width:900px){.rd{grid-template-columns:1.1fr 1fr;align-items:start}.rd .vw{position:sticky;top:70px}.rd iframe{height:calc(100vh - 160px)}}
+.pt{display:flex;gap:8px;align-items:flex-start;padding:8px;margin:4px 0;border-radius:8px;border:1.5px solid transparent;cursor:pointer}
+.pt.cur{background:var(--card);border-color:var(--mark)}
+.pt .st{padding:2px 10px;min-height:36px;color:var(--tx);border-color:var(--bd)}
+.pl{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--mark);padding:6px 12px;z-index:6}
+.pl .in{max-width:1100px;margin:auto}.pl .row{margin:2px 0}
+main.wide{padding-bottom:110px}
 </style>
 </head>
 <body>
@@ -105,16 +115,17 @@ async function load() {
 }
 
 const NAV = [['home','📚','หัวข้อ'],['quiz','📝','ข้อสอบ'],['chat','💬','ถาม AI'],['stat','📊','สถิติ'],['set','⚙️','ตั้งค่า']];
-function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+function go(t) { if (S.tab === 'read' && t !== 'read') stopAudio(); S.tab = t; render(); window.scrollTo(0, 0); }
 
 function render() {
-  $('#nav').innerHTML = NAV.map(([k, i, t]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
+  $('#nav').innerHTML = NAV.map(([k, i, t]) => `<button class="${S.tab === k || (k === 'home' && S.tab === 'read') ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
   $('#ttl').textContent = (S.d && S.d.settings.app_name) || 'ติวหัวหน้าฝ่ายช่าง';
   let h = S.busy ? `<p class="mut">${esc(S.busy)}</p>` : '';
   if (!S.d && S.tab !== 'set') h += `<div class="card"><p>ยังเชื่อมต่อหลังบ้านไม่ได้</p><button onclick="go('set')">ไปหน้าตั้งค่า</button></div>`;
-  else h += ({ home: vHome, quiz: vQuiz, chat: vChat, stat: vStat, set: vSet })[S.tab]();
-  $('#main').innerHTML = h;
+  else h += ({ home: vHome, quiz: vQuiz, chat: vChat, stat: vStat, set: vSet, read: vRead })[S.tab]();
+  $('#main').innerHTML = h; $('#main').className = S.tab === 'read' ? 'wide' : '';
   if (S.q && !S.q.end && S.q.limit && S.tab === 'quiz') tick();
+  if (S.tab === 'read') mark(false);
   if (S.tab === 'chat' && S.chat.length) window.scrollTo(0, document.body.scrollHeight);
 }
 
@@ -136,7 +147,7 @@ function doc(x) {
   ${x.status === 'ผิดพลาด' ? `<br><small>${esc(x.note)}</small>` : ''}
   <div class="row">${x.open_url ? `<a href="${esc(x.open_url)}" target="_blank" rel="noopener">เปิดไฟล์</a>` : ''}
   <button class="ghost" onclick="proc('${x.id}')">🤖 ${done ? 'สรุปใหม่' : 'ประมวลผล'}</button>
-  ${ss.length ? `<button class="ghost" onclick="say('${x.id}')">🔊 ฟังสรุป</button><button class="ghost" onclick="speechSynthesis.cancel()">⏹</button>` : ''}</div>
+  ${ss.length || fid(x) ? `<button class="ghost" onclick="openRd('${x.id}')">📖 อ่านคู่ต้นฉบับ / ฟังสรุป</button>` : ''}</div>
   ${ss.length ? `<ol class="sum">${ss.map(s => `<li>${esc(s.text)}</li>`).join('')}</ol>` : ''}</div>`;
 }
 function pick(id, on) { on ? S.sel.add(id) : S.sel.delete(id); render(); }
@@ -145,6 +156,68 @@ function say(id) {
   speechSynthesis.cancel();
   S.d.summaries.filter(s => String(s.doc_id) === String(id)).forEach(s => { const u = new SpeechSynthesisUtterance(s.text); u.lang = 'th-TH'; u.rate = .95; speechSynthesis.speak(u); });
 }
+/* ---------- เครื่องเล่นสรุป + ต้นฉบับ ---------- */
+let R = { doc: '', i: 0, on: false, rate: +store.get('rate') || 1, star: false, loop: false, voice: store.get('voice') }, P = { u: null }, W = null;
+const stars = () => { try { return JSON.parse(store.get('star') || '{}'); } catch (e) { return {}; } };
+const rlist = () => S.d.summaries.filter(s => String(s.doc_id) === R.doc && (!R.star || stars()[s.id]));
+const fid = x => x.file_id || ((/google\.com/.test(x.url || '') && (String(x.url).match(/\/d\/([\w-]{15,})/) || String(x.url).match(/[?&]id=([\w-]{15,})/)) || [])[1]) || '';
+async function lock() { try { W = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function unlock() { try { W && W.release(); } catch (e) {} W = null; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && R.on) lock(); });
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (S.tab === 'read' && !R.on) render(); };
+function openRd(id) {
+  R.doc = String(id); R.on = false; R.star = false;
+  const k = rlist().findIndex(s => String(s.id) === store.get('pos_' + R.doc)); R.i = k > 0 ? k : 0;
+  S.tab = 'read'; render(); window.scrollTo(0, 0);
+}
+function closeRd() { stopAudio(); go('home'); }
+function quizTopic() { const x = S.d.documents.find(d => String(d.id) === R.doc); stopAudio(); S.sel = new Set([String(x.topic_id)]); go('quiz'); }
+function mark(scroll = true) {
+  const n = rlist().length;
+  document.querySelectorAll('.pt').forEach((e, i) => e.classList.toggle('cur', i === R.i));
+  const st = $('#rs'), pb = $('#rp');
+  if (st) st.textContent = n ? `ประเด็น ${R.i + 1} จาก ${n}${R.on ? ' · กำลังอ่าน' : ''}` : 'ไม่มีประเด็นให้อ่าน';
+  if (pb) pb.textContent = R.on ? '⏸ หยุด' : '▶ ' + (R.i ? 'อ่านต่อ' : 'เริ่มอ่าน');
+  const c = $('#p' + R.i); if (c && scroll) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function speak() {
+  const L2 = rlist(), s = L2[R.i];
+  if (!s) { stopAudio(); return; }
+  store.set('pos_' + R.doc, s.id);
+  const u = new SpeechSynthesisUtterance(s.text); u.lang = 'th-TH'; u.rate = R.rate;
+  const v = speechSynthesis.getVoices().find(v => v.name === R.voice); if (v) { u.voice = v; u.lang = v.lang; }
+  u.onend = () => {
+    if (P.u !== u) return;
+    if (R.i < L2.length - 1) R.i++; else if (R.loop) R.i = 0; else { R.on = false; R.i = 0; P.u = null; unlock(); mark(false); toast('อ่านจบแล้ว'); return; }
+    speak();
+  };
+  u.onerror = () => { if (P.u === u) { R.on = false; P.u = null; unlock(); mark(false); } };
+  P.u = u; speechSynthesis.speak(u); mark();
+}
+function playFrom(i) {
+  if (!('speechSynthesis' in window)) return toast('เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง');
+  R.i = i; R.on = true; P.u = null; speechSynthesis.cancel(); lock(); setTimeout(speak, 80);
+}
+function stopAudio() { R.on = false; P.u = null; try { speechSynthesis.cancel(); } catch (e) {} unlock(); if (S.tab === 'read') mark(false); }
+const toggleAudio = () => R.on ? stopAudio() : playFrom(R.i);
+function step(d) { const n = Math.max(0, Math.min(rlist().length - 1, R.i + d)); if (R.on) playFrom(n); else { R.i = n; mark(); } }
+function star(id, b) { const m = stars(); if (m[id]) delete m[id]; else m[id] = 1; store.set('star', JSON.stringify(m)); b.textContent = m[id] ? '★' : '☆'; }
+function vRead() {
+  const x = S.d.documents.find(d => String(d.id) === R.doc); if (!x) return '';
+  const all = S.d.summaries.filter(s => String(s.doc_id) === R.doc), id = fid(x), m = stars();
+  const voices = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^th/i.test(v.lang));
+  return `<div class="bar"><button class="ghost" onclick="closeRd()">◀ กลับ</button><b>${esc(x.title)}</b></div>
+  <div class="rd"><div class="vw">${id ? `<iframe src="https://drive.google.com/file/d/${id}/preview" title="ต้นฉบับ"></iframe>` : '<div class="card">เอกสารนี้ไม่ได้อยู่ใน Drive จึงเปิดดูคู่กันไม่ได้</div>'}
+  ${x.open_url ? `<div class="row"><a href="${esc(x.open_url)}" target="_blank" rel="noopener">เปิดต้นฉบับในแท็บใหม่ (ถ้าขึ้นให้ล็อกอิน)</a></div>` : ''}</div>
+  <div><label class="chk"><input type="checkbox" ${R.star ? 'checked' : ''} onchange="R.star=this.checked;R.i=0;stopAudio();render()"> ฟังเฉพาะประเด็นที่ติดดาว (${all.filter(s => m[s.id]).length})</label>
+  ${rlist().map((s, i) => `<div class="pt" id="p${i}" onclick="playFrom(${i})"><b>${i + 1}.</b><span style="flex:1">${esc(s.text)}</span><button class="ghost st" aria-label="ติดดาวประเด็นที่ยังจำไม่ได้" onclick="event.stopPropagation();star('${s.id}',this)">${m[s.id] ? '★' : '☆'}</button></div>`).join('') || '<p class="mut">ยังไม่มีประเด็นที่ติดดาว กด ☆ ที่ประเด็นที่ยังจำไม่ได้ แล้วกลับมาฟังเฉพาะข้อเหล่านั้น</p>'}
+  <div class="row"><button onclick="quizTopic()">📝 ลองทำข้อสอบเรื่องนี้</button></div></div></div>
+  <div class="pl"><div class="in"><div class="row"><button class="ghost" aria-label="ประเด็นก่อนหน้า" onclick="step(-1)">⏮</button><button id="rp" onclick="toggleAudio()">▶ เริ่มอ่าน</button><button class="ghost" aria-label="ประเด็นถัดไป" onclick="step(1)">⏭</button>
+  <select aria-label="ความเร็ว" style="width:auto" onchange="R.rate=+this.value;store.set('rate',R.rate);if(R.on)playFrom(R.i)">${[.7, .85, 1, 1.15, 1.3, 1.5].map(r => `<option value="${r}" ${r === R.rate ? 'selected' : ''}>${r}x</option>`).join('')}</select>
+  ${voices.length > 1 ? `<select aria-label="เสียง" style="width:auto;max-width:140px" onchange="R.voice=this.value;store.set('voice',R.voice);if(R.on)playFrom(R.i)">${voices.map(v => `<option ${v.name === R.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
+  <label class="chk" style="margin:0"><input type="checkbox" ${R.loop ? 'checked' : ''} onchange="R.loop=this.checked"> วนซ้ำ</label></div><div id="rs" class="mut"></div></div></div>`;
+}
+
 async function run(msg, fn, ok) {
   S.busy = msg; render();
   try { const r = await fn(); toast(typeof ok === 'function' ? ok(r) : ok); } catch (e) { toast(e.message); }
