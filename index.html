@@ -73,6 +73,13 @@ main.wide{max-width:1100px}
 .pl{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--mark);padding:6px 12px;z-index:6}
 .pl .in{max-width:1100px;margin:auto}.pl .row{margin:2px 0}
 main.wide{padding-bottom:110px}
+.bdg{font-size:.78rem;padding:1px 8px;border-radius:99px;white-space:nowrap}.bdg.bad{background:var(--badbg);color:var(--bad)}.bdg.ok{background:var(--okbg);color:var(--ok)}
+blockquote{margin:6px 0;padding:6px 10px;border-left:4px solid var(--mark);background:var(--bg);border-radius:4px;font-size:.92rem}
+.sm{min-height:34px;padding:4px 10px;font-size:.88rem}
+.lr{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd)}
+.pe{padding:6px 0;width:100%}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;justify-content:center;overflow:auto;padding:12px}
+.mc{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:560px;margin:auto}
 </style>
 </head>
 <body>
@@ -92,7 +99,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false, inst: null, qdoc: '', qf: {} };
+let S = { url: store.get('url') || API_DEFAULT, pin: store.get('pin'), d: null, tab: 'home', sel: new Set(), q: null, chat: [], cid: rid(), busy: '', ai: false, cl: 'ปกติ', cg: false, inst: null, qdoc: '', qf: {}, ed: '', lib: null };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
 
@@ -118,14 +125,15 @@ const NAV = [['home','📚','หัวข้อ'],['quiz','📝','ข้อส�
 function go(t) { if (S.tab === 'read' && t !== 'read') stopAudio(); S.tab = t; render(); window.scrollTo(0, 0); }
 
 function render() {
-  $('#nav').innerHTML = NAV.map(([k, i, t]) => `<button class="${S.tab === k || (k === 'home' && S.tab === 'read') ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
+  $('#nav').innerHTML = NAV.map(([k, i, t]) => `<button class="${S.tab === k || (k === 'home' && S.tab === 'read') || (k === 'quiz' && S.tab === 'lib') ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('');
   $('#ttl').textContent = (S.d && S.d.settings.app_name) || 'ติวหัวหน้าฝ่ายช่าง';
   let h = S.busy ? `<p class="mut">${esc(S.busy)}</p>` : '';
   if (!S.d && S.tab !== 'set') h += `<div class="card"><p>ยังเชื่อมต่อหลังบ้านไม่ได้</p><button onclick="go('set')">ไปหน้าตั้งค่า</button></div>`;
-  else h += ({ home: vHome, quiz: vQuiz, chat: vChat, stat: vStat, set: vSet, read: vRead })[S.tab]();
-  $('#main').innerHTML = h; $('#main').className = S.tab === 'read' ? 'wide' : '';
+  else h += ({ home: vHome, quiz: vQuiz, chat: vChat, stat: vStat, set: vSet, read: vRead, lib: vLib })[S.tab]();
+  $('#main').innerHTML = h; $('#main').className = S.tab === 'read' || S.tab === 'lib' ? 'wide' : '';
   if (S.q && !S.q.end && S.q.limit && S.tab === 'quiz') tick();
   if (S.tab === 'read') mark(false);
+  if (S.tab === 'lib' && S.lib) libList();
   if (S.tab === 'quiz' && !S.q) short();
   if (S.tab === 'chat' && S.chat.length) window.scrollTo(0, document.body.scrollHeight);
 }
@@ -158,9 +166,9 @@ function say(id) {
   S.d.summaries.filter(s => String(s.doc_id) === String(id)).forEach(s => { const u = new SpeechSynthesisUtterance(s.text); u.lang = 'th-TH'; u.rate = .95; speechSynthesis.speak(u); });
 }
 /* ---------- เครื่องเล่นสรุป + ต้นฉบับ ---------- */
-let R = { doc: '', i: 0, on: false, rate: +store.get('rate') || 1, star: false, loop: false, voice: store.get('voice') }, P = { u: null }, W = null;
+let R = { doc: '', i: 0, on: false, skip: false, rate: +store.get('rate') || 1, star: false, loop: false, voice: store.get('voice') }, P = { u: null }, W = null;
 const stars = () => { try { return JSON.parse(store.get('star') || '{}'); } catch (e) { return {}; } };
-const rlist = () => S.d.summaries.filter(s => String(s.doc_id) === R.doc && (!R.star || stars()[s.id]));
+const rlist = () => S.d.summaries.filter(s => String(s.doc_id) === R.doc && (!R.star || stars()[s.id]) && (!R.skip || s.verified !== 'ไม่ผ่าน'));
 const fid = x => x.file_id || ((/google\.com/.test(x.url || '') && (String(x.url).match(/\/d\/([\w-]{15,})/) || String(x.url).match(/[?&]id=([\w-]{15,})/)) || [])[1]) || '';
 async function lock() { try { W = await navigator.wakeLock.request('screen'); } catch (e) {} }
 function unlock() { try { W && W.release(); } catch (e) {} W = null; }
@@ -203,6 +211,44 @@ function stopAudio() { R.on = false; P.u = null; try { speechSynthesis.cancel();
 const toggleAudio = () => R.on ? stopAudio() : playFrom(R.i);
 function step(d) { const n = Math.max(0, Math.min(rlist().length - 1, R.i + d)); if (R.on) playFrom(n); else { R.i = n; mark(); } }
 function star(id, b) { const m = stars(); if (m[id]) delete m[id]; else m[id] = 1; store.set('star', JSON.stringify(m)); b.textContent = m[id] ? '★' : '☆'; }
+function pt(s, i) {
+  const m = stars(), v = s.verified;
+  const bd = v === 'ไม่ผ่าน' ? '<span class="bdg bad">⚠️ ยังไม่ยืนยัน</span>' : v === 'ยืนยันโดยผู้ใช้' ? '<span class="bdg ok">ยืนยันโดยคุณ</span>' : '';
+  return `<div class="pt" id="p${i}" onclick="playFrom(${i})"><b>${i + 1}.</b><div style="flex:1"><span>${esc(s.text)}</span> ${bd}
+  <details onclick="event.stopPropagation()"><summary>หลักฐาน${s.loc ? ' · ' + esc(s.loc) : ''}</summary><blockquote>${esc(s.quote) || 'ไม่มีหลักฐาน (สรุปแบบเดิม ให้กด "สรุปใหม่" เพื่อให้ได้หลักฐาน)'}</blockquote></details>
+  <div class="row" onclick="event.stopPropagation()"><button class="ghost sm" onclick="edit('${s.id}')">✏️ แก้</button>${v === 'ไม่ผ่าน' ? `<button class="ghost sm" onclick="confirmS('${s.id}')">✓ ยืนยันว่าถูก</button>` : ''}<button class="ghost sm" onclick="addS('${s.id}')">➕ เพิ่มต่อ</button><button class="ghost sm" onclick="delS('${s.id}')">🗑 ลบ</button></div></div>
+  <button class="ghost st" aria-label="ติดดาวประเด็นที่ยังจำไม่ได้" onclick="event.stopPropagation();star('${s.id}',this)">${m[s.id] ? '★' : '☆'}</button></div>`;
+}
+function edForm(s, id) {
+  return `<div class="pe"><label>ประเด็นสรุป<textarea id="et" rows="3">${esc(s.text)}</textarea></label>
+  <label>ข้อความต้นฉบับที่ยกมา (วางจาก PDF ได้)<textarea id="eq" rows="3">${esc(s.quote)}</textarea></label>
+  <label>ตำแหน่ง (มาตรา/ข้อ)<input id="el" value="${esc(s.loc)}"></label>
+  <div class="row"><button onclick="saveS('${id}')">บันทึก</button><button class="ghost" onclick="S.ed='';refreshList()">ยกเลิก</button></div></div>`;
+}
+function rdList() {
+  const L2 = rlist(), all = S.d.summaries.filter(s => String(s.doc_id) === R.doc);
+  let h = '';
+  L2.forEach((s, i) => {
+    h += S.ed === String(s.id) ? `<div class="pt">${edForm(s, s.id)}</div>` : pt(s, i);
+    if (S.ed === 'new:' + s.id) h += edForm({}, s.id);
+  });
+  if (S.ed === 'new:') h += edForm({}, '');
+  if (!L2.length && S.ed !== 'new:') h += '<p class="mut">ไม่มีประเด็นที่แสดง</p>';
+  return h + `<div class="row"><button class="ghost" onclick="addS('')">➕ เพิ่มประเด็นท้ายรายการ</button></div>`;
+}
+const refreshList = () => { const el = $('#pts'); if (el) { el.innerHTML = rdList(); mark(false); } };
+function setSums(list) { S.d.summaries = S.d.summaries.filter(s => String(s.doc_id) !== R.doc).concat(list); refreshList(); }
+async function sApi(a, p, msg) { try { const r = await api(a, { doc_id: R.doc, ...p }); setSums(r.summaries); toast(msg); return true; } catch (e) { toast(e.message); return false; } }
+function edit(id) { stopAudio(); S.ed = String(id); refreshList(); }
+function addS(id) { stopAudio(); S.ed = 'new:' + id; refreshList(); }
+async function saveS(id) {
+  const p = { text: $('#et').value.trim(), quote: $('#eq').value.trim(), loc: $('#el').value.trim() };
+  if (!p.text) return toast('ประเด็นสรุปว่างไม่ได้');
+  const ok = S.ed.startsWith('new:') ? await sApi('summaryAdd', { ...p, after_id: id }, 'เพิ่มประเด็นแล้ว') : await sApi('summaryUpdate', { id, ...p }, 'แก้แล้ว (ยืนยันโดยคุณ)');
+  if (ok) { S.ed = ''; refreshList(); }
+}
+const confirmS = id => sApi('summaryConfirm', { id }, 'ยืนยันแล้ว');
+const delS = id => confirm('ลบประเด็นนี้ถาวร?') && sApi('summaryDelete', { id }, 'ลบแล้ว');
 function vRead() {
   const x = S.d.documents.find(d => String(d.id) === R.doc); if (!x) return '';
   const all = S.d.summaries.filter(s => String(s.doc_id) === R.doc), id = fid(x), m = stars();
@@ -211,12 +257,115 @@ function vRead() {
   <div class="rd"><div class="vw">${id ? `<iframe src="https://drive.google.com/file/d/${id}/preview" title="ต้นฉบับ"></iframe>` : '<div class="card">เอกสารนี้ไม่ได้อยู่ใน Drive จึงเปิดดูคู่กันไม่ได้</div>'}
   ${x.open_url ? `<div class="row"><a href="${esc(x.open_url)}" target="_blank" rel="noopener">เปิดต้นฉบับในแท็บใหม่ (ถ้าขึ้นให้ล็อกอิน)</a></div>` : ''}</div>
   <div><label class="chk"><input type="checkbox" ${R.star ? 'checked' : ''} onchange="R.star=this.checked;R.i=0;stopAudio();render()"> ฟังเฉพาะประเด็นที่ติดดาว (${all.filter(s => m[s.id]).length})</label>
-  ${rlist().map((s, i) => `<div class="pt" id="p${i}" onclick="playFrom(${i})"><b>${i + 1}.</b><span style="flex:1">${esc(s.text)}</span><button class="ghost st" aria-label="ติดดาวประเด็นที่ยังจำไม่ได้" onclick="event.stopPropagation();star('${s.id}',this)">${m[s.id] ? '★' : '☆'}</button></div>`).join('') || '<p class="mut">ยังไม่มีประเด็นที่ติดดาว กด ☆ ที่ประเด็นที่ยังจำไม่ได้ แล้วกลับมาฟังเฉพาะข้อเหล่านั้น</p>'}
+  <label class="chk"><input type="checkbox" ${R.skip ? 'checked' : ''} onchange="R.skip=this.checked;R.i=0;stopAudio();render()"> ข้ามประเด็นที่ยังไม่ยืนยัน (${all.filter(s => s.verified === 'ไม่ผ่าน').length})</label>
+  <div id="pts">${rdList()}</div>
   <div class="row"><button onclick="quizTopic()">📝 ลองทำข้อสอบเรื่องนี้</button></div></div></div>
   <div class="pl"><div class="in"><div class="row"><button class="ghost" aria-label="ประเด็นก่อนหน้า" onclick="step(-1)">⏮</button><button id="rp" onclick="toggleAudio()">▶ เริ่มอ่าน</button><button class="ghost" aria-label="ประเด็นถัดไป" onclick="step(1)">⏭</button>
   <select aria-label="ความเร็ว" style="width:auto" onchange="R.rate=+this.value;store.set('rate',R.rate);if(R.on)playFrom(R.i)">${[.7, .85, 1, 1.15, 1.3, 1.5].map(r => `<option value="${r}" ${r === R.rate ? 'selected' : ''}>${r}x</option>`).join('')}</select>
   ${voices.length > 1 ? `<select aria-label="เสียง" style="width:auto;max-width:140px" onchange="R.voice=this.value;store.set('voice',R.voice);if(R.on)playFrom(R.i)">${voices.map(v => `<option ${v.name === R.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
   <label class="chk" style="margin:0"><input type="checkbox" ${R.loop ? 'checked' : ''} onchange="R.loop=this.checked"> วนซ้ำ</label></div><div id="rs" class="mut"></div></div></div>`;
+}
+
+/* ---------- แก้ข้อสอบ / คลังข้อสอบ ---------- */
+const findQ = id => S.d.questions.find(q => String(q.id) === String(id)) || (S.lib && S.lib.rows.find(q => String(q.id) === String(id)));
+function qEdit(id) {
+  const x = findQ(id); if (!x) return;
+  const m = document.createElement('div'); m.id = 'modal'; m.className = 'md';
+  m.innerHTML = `<div class="mc" role="dialog" aria-label="แก้ข้อสอบ"><h3>แก้ข้อสอบ ${esc(id)}</h3>
+  <label>โจทย์<textarea id="f_q" rows="3">${esc(x.question)}</textarea></label>
+  ${K.map((k, j) => `<label>ตัวเลือก ${L[j]}<input id="f_${k}" value="${esc(x[k])}"></label>`).join('')}
+  <label>เฉลย<select id="f_ans">${L.map(l => `<option ${String(x.answer) === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label>คำอธิบาย<textarea id="f_e" rows="2">${esc(x.explanation)}</textarea></label>
+  <label>อ้างอิง<input id="f_r" value="${esc(x.reference)}"></label>
+  <label class="chk"><input id="f_z" type="checkbox"> รีเซ็ตสถิติของข้อนี้ (ถ้าแก้จนความหมายเปลี่ยน)</label>
+  <div class="row"><button onclick="qSave('${esc(id)}')">บันทึก</button><button class="ghost" onclick="$('#modal').remove()">ยกเลิก</button></div></div>`;
+  document.body.appendChild(m);
+}
+async function qSave(id) {
+  const v = i => $('#' + i).value.trim(), p = { id, question: v('f_q'), a: v('f_a'), b: v('f_b'), c: v('f_c'), d: v('f_d'), answer: $('#f_ans').value, explanation: v('f_e'), reference: v('f_r'), resetStats: $('#f_z').checked };
+  const o = [p.a, p.b, p.c, p.d].map(s => s.replace(/\s+/g, ''));
+  if (!p.question || o.some(s => !s)) return toast('โจทย์และตัวเลือกทั้ง 4 ข้อต้องไม่ว่าง');
+  if (o.some((s, i) => o.indexOf(s) !== i)) return toast('มีตัวเลือกซ้ำกัน');
+  try {
+    const r = await api('questionUpdate', p);
+    [S.d.questions.find(q => String(q.id) === String(id)), S.lib && S.lib.rows.find(q => String(q.id) === String(id))].forEach(q => q && Object.assign(q, r.patch));
+    $('#modal').remove(); toast('แก้ข้อสอบแล้ว');
+    S.tab === 'lib' ? libList() : render();
+  } catch (e) { toast(e.message); }
+}
+async function openLib() {
+  S.tab = 'lib'; S.lib = null; render();
+  try { const r = await api('questionsAll'); S.lib = { rows: r.questions, sel: new Set(), f: { t: '', d: '', src: '', st: '', q: '' }, dup: null }; } catch (e) { toast(e.message); S.tab = 'quiz'; }
+  render();
+}
+const lfilter = () => { const f = S.lib.f, k = f.q.replace(/\s+/g, '').toLowerCase(); return S.lib.rows.filter(r => (!f.t || String(r.topic_id) === f.t) && (!f.d || String(r.doc_id) === f.d) && (!f.src || r.source === f.src) &&
+  (!f.st || (f.st === 'flag' ? r.status && r.status !== 'ใช้งาน' : +r.wrongs > 0)) && (!k || (r.question + r.a + r.b + r.c + r.d).replace(/\s+/g, '').toLowerCase().includes(k))); };
+function lrow(r) {
+  const id = String(r.id), dn = (S.d.documents.find(d => String(d.id) === String(r.doc_id)) || {}).title;
+  return `<div class="lr"><input type="checkbox" aria-label="เลือกข้อ ${esc(id)}" ${S.lib.sel.has(id) ? 'checked' : ''} onchange="lsel('${esc(id)}',this.checked)"><details style="flex:1"><summary>${esc(String(r.question).slice(0, 90))}${r.status && r.status !== 'ใช้งาน' ? ' <span class="bdg bad">🚩</span>' : ''}</summary>
+  ${K.map((k, j) => `<div class="${L[j] === String(r.answer) ? 'okt' : ''}">${L[j]}. ${esc(r[k])}</div>`).join('')}<p>${esc(r.explanation)}</p>
+  <small>${esc(tname(r.topic_id))}${dn ? ' › ' + esc(dn) : ''} · ที่มา: ${esc(r.source || '-')} · ผิด ${+r.wrongs || 0}/${+r.attempts || 0}</small><div class="row"><button class="ghost sm" onclick="qEdit('${esc(id)}')">✏️ แก้ข้อนี้</button></div></details></div>`;
+}
+function libList() {
+  const el = $('#ll'); if (!el) return;
+  if (S.lib.dup) el.innerHTML = `<div class="row"><button class="ghost" onclick="S.lib.dup=null;libList()">◀ กลับไปดูทั้งหมด</button><button onclick="autoDup()">ติ๊กทุกกลุ่ม เหลือไว้ข้อแรกของกลุ่ม</button></div>` + (S.lib.dup.map((g, i) => `<div class="card"><b>กลุ่มที่ ${i + 1} (${g.length} ข้อ)</b>${g.map(lrow).join('')}</div>`).join('') || '<p class="mut">ไม่พบข้อที่น่าจะซ้ำกัน</p>');
+  else { const L2 = lfilter(); el.innerHTML = `<p class="mut">แสดง ${L2.length} จาก ${S.lib.rows.length} ข้อ</p>` + L2.slice(0, 200).map(lrow).join('') + (L2.length > 200 ? '<p class="mut">แสดง 200 ข้อแรก กรองให้แคบลงเพื่อดูที่เหลือ</p>' : ''); }
+  updateBar();
+}
+const lsel = (id, on) => { on ? S.lib.sel.add(id) : S.lib.sel.delete(id); updateBar(); };
+function updateBar() { const n = S.lib.sel.size; document.querySelectorAll('.lneed').forEach(b => b.disabled = !n); const c = $('#lc'); if (c) c.textContent = 'เลือกไว้ ' + n + ' ข้อ'; }
+const selAll = () => { lfilter().forEach(r => S.lib.sel.add(String(r.id))); libList(); };
+const selNone = () => { S.lib.sel.clear(); libList(); };
+const setF = (k, v) => { S.lib.f[k] = v; libList(); };
+function autoDup() { S.lib.dup.forEach(g => g.slice(1).forEach(r => S.lib.sel.add(String(r.id)))); libList(); toast('ติ๊กข้อซ้ำให้แล้ว ตรวจดูก่อนกดลบ'); }
+async function libDo(a, p, msg) {
+  toast('กำลังทำงาน…');
+  try { const r = await api(a, p); toast(msg(r)); S.lib.rows = (await api('questionsAll')).questions; S.lib.sel.clear(); S.lib.dup = null; S.d = await api('bootstrap'); } catch (e) { toast(e.message); }
+  render();
+}
+function libDel() { const ids = [...S.lib.sel]; if (ids.length && confirm(`ลบข้อสอบ ${ids.length} ข้อถาวร?`)) libDo('questionsDelete', { ids }, r => `ลบแล้ว ${r.deleted} ข้อ`); }
+function libMove() {
+  const ids = [...S.lib.sel], [t, id] = $('#lm').value.split(':'); if (!ids.length || !id) return;
+  if (confirm(`ย้าย ${ids.length} ข้อ ไปที่ "${$('#lm').selectedOptions[0].textContent}"${t === 'd' ? '' : ' (จะล้างรหัสเอกสารเดิมออก)'} ?`)) libDo('questionsMove', { ids, [t === 'd' ? 'doc_id' : 'topic_id']: id }, r => `ย้ายแล้ว ${r.moved} ข้อ`);
+}
+function libDelScope() {
+  const [t, id] = $('#ls').value.split(':'); if (!id) return;
+  const n = S.lib.rows.filter(r => String(t === 'd' ? r.doc_id : r.topic_id) === id).length;
+  if (!n) return toast('ไม่มีข้อสอบในขอบเขตนี้');
+  if (!confirm(`จะลบข้อสอบทั้งหมด ${n} ข้อ ของ "${$('#ls').selectedOptions[0].textContent}" ถาวร ดำเนินการต่อไหม?`)) return;
+  if (confirm(`ยืนยันอีกครั้ง: ลบ ${n} ข้อ ย้อนกลับไม่ได้ (กู้ได้จากประวัติเวอร์ชันของชีตเท่านั้น)`)) libDo('questionsDelete', { [t === 'd' ? 'doc_id' : 'topic_id']: id }, r => `ลบแล้ว ${r.deleted} ข้อ`);
+}
+function findDup() {
+  const by = {}, groups = [];
+  S.lib.rows.forEach(r => (by[r.topic_id] = by[r.topic_id] || []).push(r));
+  Object.values(by).forEach(rs => {
+    rs = rs.slice(0, 500);
+    const T = rs.map(r => { const s = String(r.question).replace(/\s+/g, ''), o = new Set(); for (let i = 0; i < s.length - 2; i++) o.add(s.slice(i, i + 3)); return o; });
+    const p = rs.map((_, i) => i), f = i => p[i] === i ? i : (p[i] = f(p[i]));
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      let c = 0; T[i].forEach(g => { if (T[j].has(g)) c++; });
+      if (c / ((T[i].size + T[j].size - c) || 1) >= 0.6) p[f(j)] = f(i);
+    }
+    const m = {}; rs.forEach((r, i) => (m[f(i)] = m[f(i)] || []).push(r));
+    Object.values(m).filter(g => g.length > 1).forEach(g => groups.push(g));
+  });
+  S.lib.dup = groups; libList();
+}
+function vLib() {
+  if (!S.lib) return '<p class="mut">กำลังโหลดคลังข้อสอบ…</p>';
+  const f = S.lib.f, d = readyDocs ? S.d.documents.filter(x => x.topic_id) : [];
+  const to = (sel) => S.d.topics.map(t => `<option value="t:${esc(t.id)}">หัวข้อ: ${esc(t.name)}</option>`).join('') + d.map(x => `<option value="d:${esc(x.id)}">เอกสาร: ${esc(x.title)}</option>`).join('');
+  return `<div class="bar"><button class="ghost" onclick="go('quiz')">◀ กลับ</button><b>คลังข้อสอบ</b><span id="lc" class="mut"></span></div>
+  <div class="card"><div class="row"><select aria-label="หัวข้อ" style="width:auto" onchange="setF('t',this.value)"><option value="">ทุกหัวข้อ</option>${S.d.topics.map(t => `<option value="${esc(t.id)}" ${f.t === String(t.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+  <select aria-label="เอกสาร" style="width:auto;max-width:200px" onchange="setF('d',this.value)"><option value="">ทุกเอกสาร</option>${d.map(x => `<option value="${esc(x.id)}" ${f.d === String(x.id) ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select>
+  <select aria-label="ที่มา" style="width:auto" onchange="setF('src',this.value)"><option value="">ทุกที่มา</option><option ${f.src === 'AI' ? 'selected' : ''}>AI</option><option value="พิมพ์เอง" ${f.src === 'พิมพ์เอง' ? 'selected' : ''}>พิมพ์เอง</option></select>
+  <select aria-label="สถานะ" style="width:auto" onchange="setF('st',this.value)"><option value="">ทุกสถานะ</option><option value="flag" ${f.st === 'flag' ? 'selected' : ''}>ถูกแจ้ง 🚩</option><option value="wrong" ${f.st === 'wrong' ? 'selected' : ''}>ผิดบ่อย</option></select></div>
+  <input aria-label="ค้นหา" placeholder="ค้นหาคำในโจทย์/ตัวเลือก" value="${esc(f.q)}" oninput="setF('q',this.value)">
+  <div class="row"><button class="ghost sm" onclick="selAll()">เลือกทั้งหมดที่กรองอยู่</button><button class="ghost sm" onclick="selNone()">ล้างการเลือก</button><button class="ghost sm" onclick="findDup()">🔍 หาข้อที่น่าจะซ้ำ</button></div>
+  <div class="row"><button class="lneed" style="background:var(--bad);color:#fff" onclick="libDel()">🗑 ลบที่เลือก</button></div>
+  <div class="row"><select id="lm" aria-label="ปลายทาง" style="width:auto;max-width:220px">${to()}</select><button class="ghost lneed" onclick="libMove()">➡️ ย้ายที่เลือก</button></div>
+  <div class="row"><select id="ls" aria-label="ขอบเขตที่จะลบ" style="width:auto;max-width:220px">${to()}</select><button class="ghost" style="color:var(--bad);border-color:var(--bad)" onclick="libDelScope()">ลบทั้งหมดในขอบเขตนี้</button></div></div>
+  <div id="ll"></div>`;
 }
 
 async function run(msg, fn, ok) {
@@ -225,7 +374,15 @@ async function run(msg, fn, ok) {
   await load();
 }
 const scan = () => run('กำลังหาไฟล์ใหม่…', () => api('scanFolder'), r => `พบไฟล์ใหม่ ${r.added} ไฟล์`);
-const proc = id => run('กำลังประมวลผลเอกสาร (อาจใช้เวลาหลายสิบวินาที)…', () => api('processDoc', { id }), 'ประมวลผลเสร็จแล้ว');
+function proc(id) {
+  const x = S.d.documents.find(d => String(d.id) === String(id)), ss = S.d.summaries.filter(s => String(s.doc_id) === String(id)), o = { id };
+  if (x && x.status === 'ประมวลผลแล้ว') {
+    const ed = ss.filter(s => s.verified === 'ยืนยันโดยผู้ใช้').length, k = S.d.questions.filter(q => String(q.doc_id) === String(id) && q.source === 'AI').length;
+    if (!confirm(`สรุปเดิม ${ss.length} ประเด็น (ที่คุณแก้/ยืนยัน ${ed} ประเด็น) จะถูกลบถาวรแล้วเขียนใหม่ทั้งหมด รวมดาวและตำแหน่งที่ฟังค้าง ดำเนินการไหม?`)) return;
+    if (k && confirm(`ลบข้อสอบที่ AI ออกจากเอกสารนี้ (${k} ข้อ) ด้วยไหม?\nตกลง = ลบด้วย, ยกเลิก = เก็บข้อสอบไว้`)) o.delQuestions = true;
+  }
+  return run('กำลังประมวลผลเอกสาร (อาจใช้เวลาหลายสิบวินาที)…', () => api('processDoc', o), 'ประมวลผลเสร็จแล้ว');
+}
 const gen = t => genQ({ topic_id: t, count: 10, difficulty: 'กลาง' });
 const genDoc = id => genQ({ doc_id: id, count: 10, difficulty: 'กลาง' });
 
@@ -239,7 +396,7 @@ function vQuiz() {
   const st = S.d.settings, f = S.qf, n = pool().length, docs = readyDocs();
   const cnt = id => S.d.questions.filter(x => String(x.doc_id) === String(id)).length;
   const gv = S.qdoc ? 'd:' + S.qdoc : (S.sel.size === 1 ? 't:' + [...S.sel][0] : '');
-  return `<div class="card"><h2>เลือกวิธีทำข้อสอบ</h2>
+  return `<div class="row"><button class="ghost" onclick="openLib()">📚 คลังข้อสอบ: ดู แก้ ลบ ย้าย</button></div><div class="card"><h2>เลือกวิธีทำข้อสอบ</h2>
   <label for="qd">ขอบเขตข้อสอบ</label><select id="qd" onchange="keep();S.qdoc=this.value;render()"><option value="">ตามหัวข้อที่ติ๊กไว้ ${S.sel.size ? '(' + S.sel.size + ' หัวข้อ)' : '(ทุกหัวข้อ)'}</option>${docs.map(d => `<option value="${esc(d.id)}" ${S.qdoc === String(d.id) ? 'selected' : ''}>${esc(tname(d.topic_id))} › ${esc(d.title)} (${cnt(d.id)} ข้อ)</option>`).join('')}</select>
   <p class="mut">มีข้อสอบในขอบเขตนี้ ${n} ข้อ</p>
   <label for="qm">โหมด</label><select id="qm"><option ${f.m === 'จำลองสอบ' ? '' : 'selected'}>ฝึกทำ</option><option ${f.m === 'จำลองสอบ' ? 'selected' : ''}>จำลองสอบ</option></select>
@@ -293,7 +450,7 @@ function vQ() {
   }).join('');
   return `<div class="bar"><span>ข้อ ${q.i + 1} / ${q.list.length}</span><span id="tm"></span><button class="ghost" onclick="quit()">ออก</button></div>
   <div class="card"><p class="qt">${esc(x.question)}</p>${opts}
-  ${show ? `<div class="exp"><b class="${a === x.answer ? 'okt' : 'badt'}">${a === x.answer ? '✅ ถูกต้อง' : '❌ เฉลยคือข้อ ' + esc(x.answer)}</b><p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small></div>` : ''}</div>
+  ${show ? `<div class="exp"><b class="${a === x.answer ? 'okt' : 'badt'}">${a === x.answer ? '✅ ถูกต้อง' : '❌ เฉลยคือข้อ ' + esc(x.answer)}</b><p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small><div class="row"><button class="ghost sm" onclick="qEdit('${x.id}')">✏️ แก้ข้อนี้</button></div></div>` : ''}</div>
   <div class="row"><button class="ghost" onclick="nav(-1)" ${q.i ? '' : 'disabled'}>◀ ก่อนหน้า</button>
   ${q.i < q.list.length - 1 ? `<button onclick="nav(1)">ถัดไป ▶</button>` : ''}<button onclick="finish()">ส่งคำตอบ</button></div>
   <p class="mut">ตอบแล้ว ${Object.keys(q.ans).length} จาก ${q.list.length} ข้อ</p>`;
@@ -320,7 +477,7 @@ function vRes() {
   <p>ถูก ${c} จาก ${n} ข้อ · ใช้เวลา ${Math.floor(q.used / 60)} นาที ${q.used % 60} วินาที</p><button onclick="S.q=null;render()">กลับไปหน้าเลือกข้อสอบ</button></div>` +
   (wr.length ? '<h3>ข้อที่ผิดหรือยังไม่ได้ตอบ</h3>' : '') +
   wr.map(x => `<div class="card"><p class="qt">${esc(x.question)}</p><p>คุณตอบ: ${esc(q.ans[x.id] || 'ไม่ได้ตอบ')} · <b class="okt">เฉลย: ${esc(x.answer)}. ${esc(x[K[L.indexOf(String(x.answer))]])}</b></p>
-  <p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small><div class="row"><button class="ghost" onclick="flag('${x.id}')">🚩 แจ้งว่าข้อนี้ผิด</button></div></div>`).join('');
+  <p>${esc(x.explanation)}</p><small>${esc(x.reference)}</small><div class="row"><button class="ghost" onclick="flag('${x.id}')">🚩 แจ้งว่าข้อนี้ผิด</button><button class="ghost" onclick="qEdit('${x.id}')">✏️ แก้ข้อนี้</button></div></div>`).join('');
 }
 async function flag(id) {
   const reason = prompt('ข้อนี้ผิดตรงไหน? (พิมพ์สั้น ๆ)'); if (reason === null) return;
